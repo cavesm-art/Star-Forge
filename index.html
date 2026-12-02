@@ -1,0 +1,1012 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Star Forge Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single-column "lab notebook" with five stations laid along a stellar temperature scale. Committed dark observatory look. */
+:root{
+  --void:#0e0b14; --panel:#17131f; --panel2:#1f1a2a; --line:#30283f;
+  --ink:#f2ede5; --muted:#aba2b8;
+  --flare:#ff9a3c; --hot:#ffd36b; --blue:#9cc0ff;
+  --good:#6fdc9c; --bad:#ff7a6b;
+  --f-display:"Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --f-body:"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ramp:linear-gradient(90deg,#7a1a12,#c2412d 18%,#f07a2c 36%,#ffc04d 52%,#fff1c9 66%,#dfe9ff 80%,#9cc0ff);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--void);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h2{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:800}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+a{color:var(--hot)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+
+/* Hero */
+.hero{padding-block:36px 18px;display:grid;gap:10px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--flare)}
+.hero h1{font-size:clamp(2.2rem,7vw,3.8rem);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{background:var(--ramp);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.05rem}
+
+/* Station nav on a temperature scale */
+.scale{margin-top:18px;position:relative}
+.scale-bar{height:8px;border-radius:4px;background:var(--ramp)}
+.scale-ticks{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);margin-top:4px}
+.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.stations button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 8px;text-align:left;cursor:pointer;display:grid;gap:2px;min-width:0}
+.stations button .n{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.stations button .t{font-weight:700;font-size:.92rem;line-height:1.2}
+.stations button[aria-selected="true"]{border-color:var(--flare);background:var(--panel2);box-shadow:inset 0 -3px 0 var(--flare)}
+.stations button .done{color:var(--good);font-size:.75rem}
+@media (max-width:640px){.stations{grid-template-columns:repeat(5,minmax(0,1fr))}.stations button .t{font-size:.75rem}.stations button{padding:8px 6px}}
+
+section.st{padding-top:28px;display:grid;gap:22px}
+.lede{max-width:68ch;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+/* Video clue */
+.clue{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.clue .lbl{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.clue ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.vids{display:flex;flex-wrap:wrap;gap:8px}
+.vidbtn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#0b1630;font-weight:700;text-decoration:none;border-radius:8px;padding:7px 12px;font-size:.92rem}
+.vidbtn::before{content:"";width:0;height:0;border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+details summary{cursor:pointer;color:var(--muted);font-weight:600}
+details[open]{display:grid;gap:10px}
+.vidlist{display:grid;gap:8px}
+.vidlist a{display:grid;gap:2px;background:var(--panel2);border-radius:8px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.vidlist a span{color:var(--muted);font-size:.85rem}
+.ts{font-family:var(--f-mono);font-size:.85rem;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;text-decoration:none;color:var(--hot);white-space:nowrap}
+
+/* Controls */
+.ctrl{display:grid;gap:4px}
+.ctrl label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.95rem}
+.ctrl label output{font-family:var(--f-mono);color:var(--hot);font-weight:400}
+input[type=range]{width:100%;accent-color:var(--flare)}
+.btn{background:var(--flare);color:#1a0d02;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+textarea,input[type=text],select{background:var(--void);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.q{display:grid;gap:6px}
+.q > label{font-weight:600}
+
+/* Sim */
+.chamber{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#07050b}
+.chamber canvas{display:block;width:100%;height:320px}
+.status{position:absolute;left:10px;top:10px;font-family:var(--f-mono);font-size:.8rem;background:rgba(14,11,20,.78);border:1px solid var(--line);border-radius:6px;padding:4px 8px;max-width:calc(100% - 20px)}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--panel2);border-radius:8px;padding:8px 10px;min-width:0}
+.ro .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ro .v{font-family:var(--f-mono);font-size:1.05rem;color:var(--hot);overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+/* MC */
+.mc{display:grid;gap:6px}
+.mc button{text-align:left;background:var(--void);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.mc button.right{border-color:var(--good);background:rgba(111,220,156,.1)}
+.mc button.wrong{border-color:var(--bad);background:rgba(255,122,107,.08)}
+.fb{font-size:.92rem}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+
+/* Calculator */
+.given{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.given div{background:var(--panel2);border-radius:8px;padding:8px 10px}
+.given .k{font-size:.78rem;color:var(--muted)}
+.given .v{font-family:var(--f-mono)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.step .num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);border:1px solid var(--line);color:var(--muted)}
+.step.solved .num{background:var(--good);color:#06240f;border-color:var(--good)}
+.step.locked{opacity:.45}
+.step .body{display:grid;gap:8px;min-width:0}
+.formula{font-family:var(--f-mono);font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.answer{display:flex;gap:8px;flex-wrap:wrap}
+.answer input{flex:1 1 180px;font-family:var(--f-mono)}
+.unit{align-self:center;font-family:var(--f-mono);color:var(--muted)}
+.hint{font-size:.88rem;color:var(--muted)}
+.scalefig svg{width:100%;height:auto;display:block}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:10px;align-items:center;font-size:.88rem}
+.bar .track{height:22px;background:var(--void);border-radius:4px;position:relative;overflow:hidden}
+.bar .fill{height:100%;border-radius:4px;transition:width .9s ease}
+.bar .val{position:absolute;right:6px;top:2px;font-family:var(--f-mono);font-size:.78rem}
+.note{border-left:3px solid var(--blue);padding:8px 12px;background:rgba(156,192,255,.06);border-radius:0 8px 8px 0;font-size:.93rem}
+
+/* Star builder */
+.massPick{display:flex;flex-wrap:wrap;gap:8px}
+.massPick button{flex:1 1 200px;background:var(--void);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer}
+.massPick button[aria-pressed="true"]{border-color:var(--flare);background:var(--panel2)}
+.onion svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.stageCard{background:var(--panel2);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.kv{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:4px 10px;font-size:.92rem}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.flow{display:grid;gap:0}
+.fnode{background:var(--void);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px}
+.fnode .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.fnode .meta{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.farrow{padding:6px 0 6px 22px;border-left:2px solid var(--flare);margin-left:18px;font-size:.84rem;color:var(--muted)}
+.fnode.stop{border-color:var(--bad)}
+.fnode.boom{border-color:var(--hot);background:linear-gradient(90deg,rgba(255,211,107,.12),transparent)}
+.stopSign{display:inline-grid;place-items:center;width:34px;height:34px;background:#c8312a;color:#fff;font-weight:800;font-size:.55rem;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.ptable-wrap{overflow-x:auto}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(26px,1fr));gap:2px;min-width:520px}
+.el{aspect-ratio:1;display:grid;place-items:center;font-family:var(--f-mono);font-size:.68rem;border-radius:3px;background:#1b1724;color:#5b5368;transition:background .5s,color .5s}
+.el.bb{background:#c2412d;color:#fff}
+.el.lit{color:#140b02}
+.el.gap{background:transparent}
+.ptkey{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--muted)}
+.ptkey span{display:inline-flex;align-items:center;gap:5px}
+.ptkey i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.order{display:flex;flex-wrap:wrap;gap:6px}
+.order button{background:var(--void);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.order button:disabled{opacity:.35}
+.picked{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-items:center}
+.picked span{font-family:var(--f-mono);font-size:.82rem;background:var(--panel2);border-radius:6px;padding:4px 8px}
+.be svg{width:100%;max-width:640px;height:auto;display:block;margin:0 auto}
+
+/* Origins */
+.bodybar{display:flex;height:40px;border-radius:8px;overflow:hidden}
+.bodybar div{display:grid;place-items:center;font-family:var(--f-mono);font-size:.8rem;color:#140b02;min-width:0;overflow:hidden;white-space:nowrap}
+.elcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.elcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;align-content:start}
+.elcard.solved{border-color:var(--good)}
+.elhead{display:flex;gap:12px;align-items:center}
+.sym{width:52px;height:52px;border-radius:8px;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:1.5rem;color:#140b02;flex-shrink:0}
+.elhead .pct{font-family:var(--f-mono);color:var(--muted);font-size:.85rem}
+.elcard .sel{display:grid;gap:3px;font-size:.85rem}
+.elcard .sel span{color:var(--muted)}
+.elcard .sel.ok select{border-color:var(--good)}
+.elcard .sel.no select{border-color:var(--bad)}
+.story{font-size:.92rem;background:var(--panel2);border-radius:8px;padding:10px 12px}
+.poster{border-radius:14px;padding:22px;background:radial-gradient(120% 90% at 85% 0%,#4a1d14 0%,#1b1124 55%,#0e0b14 100%);border:1px solid var(--line);display:grid;gap:12px}
+.poster h3{font-size:1.6rem}
+.poster ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.poster li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
+.poster .s{width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;color:#140b02}
+.poster .close{font-style:italic;color:var(--hot)}
+
+/* Wrap-up */
+.checks{display:grid;gap:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:8px;padding:10px 12px;cursor:pointer}
+.checks input{margin-top:4px;accent-color:var(--good);width:18px;height:18px;flex-shrink:0}
+#exportBox{min-height:260px;font-family:var(--f-mono);font-size:.82rem}
+.footer{margin-top:36px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+
+@keyframes flash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
+@keyframes ring{from{r:20;opacity:1}to{r:148;opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Astronomy · Nuclear Fusion &amp; Element Formation</div>
+    <h1>Star <span>Forge</span> Lab</h1>
+    <p>Work through five stations to ignite a stellar core, run the energy math, grow a star layer by layer, and trace the atoms in your own body back to the stars that made them. Your answers save in this browser, and Station 5 turns them into a PDF report you can keep and submit on Canvas.</p>
+    <div class="scale" aria-hidden="true">
+      <div class="scale-bar"></div>
+      <div class="scale-ticks"><span>3,000 K</span><span>15 million K</span><span>100 million K</span><span>600 million K</span><span>3 billion K</span></div>
+    </div>
+    <nav class="stations" role="tablist" aria-label="Lab stations">
+      <button role="tab" data-st="0"><span class="n">Station 1</span><span class="t">Ignite the Core</span><span class="done" data-done="0"></span></button>
+      <button role="tab" data-st="1"><span class="n">Station 2 · Act. 1</span><span class="t">Energy Budget</span><span class="done" data-done="1"></span></button>
+      <button role="tab" data-st="2"><span class="n">Station 3 · Act. 2</span><span class="t">Build a Star</span><span class="done" data-done="2"></span></button>
+      <button role="tab" data-st="3"><span class="n">Station 4 · Act. 3</span><span class="t">Cosmic Origins</span><span class="done" data-done="3"></span></button>
+      <button role="tab" data-st="4"><span class="n">Station 5</span><span class="t">Check &amp; Submit</span><span class="done" data-done="4"></span></button>
+    </nav>
+  </header>
+
+  <!-- ============ STATION 1 ============ -->
+  <section class="st" id="st-0" role="tabpanel">
+    <div class="grid2" style="align-items:start">
+      <div style="display:grid;gap:8px"><h2>Ignite the Core</h2>
+        <p class="lede">The Sun's core is a soup of bare hydrogen nuclei (protons). They are all positive, so they push each other away. Your job: find the conditions that let them get close enough for the strong nuclear force to grab them and fuse them into helium.</p></div>
+      <div class="clue">
+        <div class="lbl">Video for this station</div><div class="vids"><a class="vidbtn" href="https://www.youtube.com/watch?v=O3wRlPNAnrA" target="_blank" rel="noopener">Open video · Part 1: How Does Fusion Power the Sun?</a></div><div class="lbl">Jump to a moment</div>
+        <div class="row"><a class="ts" href="https://www.youtube.com/watch?v=O3wRlPNAnrA&t=63s" target="_blank" rel="noopener">1:03 Why nuclei repel</a><a class="ts" href="https://www.youtube.com/watch?v=O3wRlPNAnrA&t=81s" target="_blank" rel="noopener">1:21 Gravity &amp; pressure</a><a class="ts" href="https://www.youtube.com/watch?v=O3wRlPNAnrA&t=112s" target="_blank" rel="noopener">1:52 Where the energy comes from</a></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="chamber"><canvas id="sim" aria-label="Simulation of protons colliding in a stellar core"></canvas><div class="status" id="simStatus">Warming up…</div></div>
+        <div class="legend"><span><i class="dot" style="background:#ff6b57"></i>proton (H nucleus)</span><span><i class="dot" style="background:#ffd36b"></i>helium-4 nucleus</span><span><i class="dot" style="background:#fff"></i>fusion flash</span><span><i class="dot" style="background:transparent;border:2px solid #7fb0ff"></i>repelled (bounced)</span></div>
+      </div>
+      <div class="panel">
+        <div class="ctrl"><label for="tempR">Core temperature <output id="tempO">3 million K</output></label><input type="range" id="tempR" min="1" max="30" value="3" step="1"></div>
+        <div class="ctrl"><label for="densR">Gravity squeeze (density) <output id="densO">medium</output></label><input type="range" id="densR" min="20" max="90" value="45" step="5"></div>
+        <div class="row"><button class="btn ghost" id="simPlay">Pause</button><button class="btn ghost" id="simReset">Reset counters</button><button class="btn ghost" id="simSun">Set to Sun's core</button></div>
+        <div class="readouts">
+          <div class="ro"><div class="k">Bounces</div><div class="v" id="roB">0</div></div>
+          <div class="ro"><div class="k">Helium made</div><div class="v" id="roHe">0</div></div>
+          <div class="ro"><div class="k">Energy out</div><div class="v" id="roE">0 J</div></div>
+        </div>
+        <p class="hint">Simplified model: in the real proton-proton chain it takes several steps (and two protons turning into neutrons) to build one helium-4. Each helium releases about 4.3 × 10⁻¹² J. You'll prove that number in Station 2.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Check your thinking</h3>
+      <div class="q"><strong>1. You set the core to 3 million K. Why do the protons keep bouncing apart?</strong>
+        <div class="mc" data-mc="m1" data-right="1">
+          <button>They don't have enough mass to stick together.</button>
+          <button>They are all positively charged, and at that temperature they aren't moving fast enough to overcome the repulsion.</button>
+          <button>The strong nuclear force only works in very hot places.</button>
+        </div><div class="fb" data-fb="m1"></div></div>
+      <div class="q"><strong>2. What ultimately creates the high temperature and pressure in a star's core?</strong>
+        <div class="mc" data-mc="m2" data-right="2">
+          <button>Burning hydrogen like a giant campfire.</button>
+          <button>Magnetic fields from the star's spin.</button>
+          <button>Gravity pulling the star's enormous mass toward its center.</button>
+        </div><div class="fb" data-fb="m2"></div></div>
+      <div class="q"><label for="fr_s1">3. In your own words: what two things did you have to change in the simulator to get steady fusion, and why does each one help?</label><textarea id="fr_s1" data-fr="s1" placeholder="Temperature matters because… Density matters because…"></textarea></div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 2 ============ -->
+  <section class="st" id="st-1" role="tabpanel" hidden>
+    <div class="grid2" style="align-items:start">
+      <div style="display:grid;gap:8px"><h2>Fusion Energy Budget</h2>
+        <p class="lede">Activity 1. Four hydrogen atoms go in, one helium atom comes out, and the helium is a little lighter. Find the missing mass and turn it into energy with E = mc².</p></div>
+      <div class="clue">
+        <div class="lbl">Video for this station</div><div class="vids"><a class="vidbtn" href="https://www.youtube.com/watch?v=Xo232kyTsO0" target="_blank" rel="noopener">Open video · Part 4: E=mc² Explained</a></div><div class="lbl">Jump to a moment</div>
+        <div class="row"><a class="ts" href="https://www.youtube.com/watch?v=Xo232kyTsO0&t=0s" target="_blank" rel="noopener">0:00 Less than the sum of its parts</a><a class="ts" href="https://www.youtube.com/watch?v=Xo232kyTsO0&t=212s" target="_blank" rel="noopener">3:32 The Sun loses mass</a><a class="ts" href="https://www.youtube.com/watch?v=Xo232kyTsO0&t=317s" target="_blank" rel="noopener">5:17 Negative potential energy</a></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3>The cosmic scale</h3>
+        <div class="scalefig"><svg id="scaleSvg" viewBox="0 0 360 200" role="img" aria-label="Balance scale comparing four hydrogen atoms to one helium atom">
+          <line x1="180" y1="60" x2="180" y2="185" stroke="#4a4058" stroke-width="5"/>
+          <path d="M150 190 H210" stroke="#4a4058" stroke-width="6" stroke-linecap="round"/>
+          <g id="beam" style="transform-origin:180px 60px;transition:transform 1.2s ease">
+            <line x1="50" y1="60" x2="310" y2="60" stroke="#aba2b8" stroke-width="4" stroke-linecap="round"/>
+            <line x1="60" y1="60" x2="60" y2="110" stroke="#5b5368"/><line x1="300" y1="60" x2="300" y2="110" stroke="#5b5368"/>
+            <path d="M20 110 H100 Q95 125 60 125 Q25 125 20 110Z" fill="#30283f"/>
+            <path d="M260 110 H340 Q335 125 300 125 Q265 125 260 110Z" fill="#30283f"/>
+            <circle cx="42" cy="100" r="8" fill="#ff6b57"/><circle cx="56" cy="100" r="8" fill="#ff6b57"/><circle cx="70" cy="100" r="8" fill="#ff6b57"/><circle cx="84" cy="100" r="8" fill="#ff6b57"/>
+            <circle cx="293" cy="96" r="7" fill="#ff6b57"/><circle cx="307" cy="96" r="7" fill="#9aa3b5"/><circle cx="293" cy="104" r="7" fill="#9aa3b5"/><circle cx="307" cy="104" r="7" fill="#ff6b57"/>
+            <text x="60" y="145" text-anchor="middle" fill="#f2ede5" font-family="JetBrains Mono, monospace" font-size="11">4 × ¹H</text>
+            <text x="300" y="145" text-anchor="middle" fill="#f2ede5" font-family="JetBrains Mono, monospace" font-size="11">1 × ⁴He</text>
+            <text x="60" y="160" text-anchor="middle" fill="#aba2b8" font-family="JetBrains Mono, monospace" font-size="10" id="lblH">? amu</text>
+            <text x="300" y="160" text-anchor="middle" fill="#aba2b8" font-family="JetBrains Mono, monospace" font-size="10">4.002602 amu</text>
+          </g>
+          <text x="180" y="30" text-anchor="middle" fill="#ffd36b" font-family="JetBrains Mono, monospace" font-size="12" id="lblDm" opacity="0">Δm = 0.028698 amu (0.71%)</text>
+        </svg></div>
+        <div class="given">
+          <div><div class="k">Mass of ¹H atom</div><div class="v">1.007825 amu</div></div>
+          <div><div class="k">Mass of ⁴He atom</div><div class="v">4.002602 amu</div></div>
+          <div><div class="k">Speed of light, c</div><div class="v">3.00 × 10⁸ m/s</div></div>
+          <div><div class="k">1 amu in kg</div><div class="v">1.660539 × 10⁻²⁷ kg</div></div>
+        </div>
+      </div>
+
+      <div class="panel" id="calc">
+        <h3>Work it step by step</h3>
+        <p class="hint">Type scientific notation any of these ways: <span class="mono">4.77e-29</span>, <span class="mono">4.77x10^-29</span>, <span class="mono">4.77*10^-29</span>.</p>
+        <div class="step" data-step="0"><div class="num">1</div><div class="body">
+          <strong>Mass of the "ingredients"</strong><div class="formula">4 × 1.007825 amu = ?</div>
+          <div class="answer"><input type="text" id="c0" inputmode="decimal" aria-label="Step 1 answer"><span class="unit">amu</span><button class="btn" data-check="0">Check</button></div><div class="fb" data-cfb="0"></div></div></div>
+        <div class="step" data-step="1"><div class="num">2</div><div class="body">
+          <strong>Mass defect, Δm</strong><div class="formula">Δm = (mass of 4 H) − 4.002602 amu</div>
+          <div class="answer"><input type="text" id="c1" inputmode="decimal" aria-label="Step 2 answer"><span class="unit">amu</span><button class="btn" data-check="1">Check</button></div><div class="fb" data-cfb="1"></div></div></div>
+        <div class="step" data-step="2"><div class="num">3</div><div class="body">
+          <strong>Convert Δm to kilograms</strong><div class="formula">Δm (amu) × 1.660539 × 10⁻²⁷ kg/amu</div>
+          <div class="answer"><input type="text" id="c2" aria-label="Step 3 answer"><span class="unit">kg</span><button class="btn" data-check="2">Check</button></div><div class="fb" data-cfb="2"></div></div></div>
+        <div class="step" data-step="3"><div class="num">4</div><div class="body">
+          <strong>Energy released, E = mc²</strong><div class="formula">E = (kg from step 3) × (3.00 × 10⁸ m/s)²</div>
+          <div class="answer"><input type="text" id="c3" aria-label="Step 4 answer"><span class="unit">J</span><button class="btn" data-check="3">Check</button></div><div class="fb" data-cfb="3"></div></div></div>
+        <div class="step" data-step="4"><div class="num">★</div><div class="body">
+          <strong>Challenge: fusion vs. gasoline</strong><div class="formula">One gallon of gasoline releases about 132 million J (1.32 × 10⁸ J). How many fusion reactions equal one gallon?</div>
+          <div class="answer"><input type="text" id="c4" aria-label="Challenge answer"><span class="unit">reactions</span><button class="btn" data-check="4">Check</button></div><div class="fb" data-cfb="4"></div></div></div>
+      </div>
+    </div>
+
+    <div class="panel" id="compare" hidden>
+      <h3>Same mass of fuel, very different energy</h3>
+      <p class="hint">Energy released per kilogram of fuel. The bars use a logarithmic scale: each step to the right is 10× more.</p>
+      <div class="bars" id="barList"></div>
+      <p>Fusing 1 kg of hydrogen releases about <strong class="mono">14 million times</strong> the energy of burning 1 kg of gasoline. Only 0.71% of the hydrogen's mass goes missing, but c² is a huge number (9 × 10¹⁶).</p>
+      <div class="note"><strong>Think deeper (from the Part 4 video):</strong> physicists say mass isn't really "destroyed." A helium nucleus weighs less because its protons and neutrons are bound tightly together, and that binding has negative energy. The energy that leaves the Sun as light was stored in the nuclei all along. The Sun really does get lighter by about 4 billion kg every second as it shines.</div>
+      <div class="q"><label for="fr_s2">Why does fusion release so much more energy than a chemical reaction like burning gasoline? Use the words "mass defect" and "c²".</label><textarea id="fr_s2" data-fr="s2"></textarea></div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 3 ============ -->
+  <section class="st" id="st-2" role="tabpanel" hidden>
+    <div class="grid2" style="align-items:start">
+      <div style="display:grid;gap:8px"><h2>Build a Star</h2>
+        <p class="lede">Activity 2. Pick a star, then burn through its fuel. Every time a fuel runs out, gravity crushes the core, it heats up, and a heavier fuel ignites. Watch the layers grow like an onion, the flowchart build itself, and the periodic table fill in.</p></div>
+      <div class="clue">
+        <div class="lbl">Videos for this station</div><div class="vids"><a class="vidbtn" href="https://www.youtube.com/watch?v=_dD7u_D20T8" target="_blank" rel="noopener">Open video · Part 2: The Origin of the Elements</a><a class="vidbtn" href="https://www.youtube.com/watch?v=fzTRHJanq58" target="_blank" rel="noopener">Open video · Part 3: Where Do Elements Come From?</a></div><div class="lbl">Jump to a moment</div>
+        <div class="row"><a class="ts" href="https://www.youtube.com/watch?v=_dD7u_D20T8&t=157s" target="_blank" rel="noopener">Pt 2 · 2:37 Up to iron</a><a class="ts" href="https://www.youtube.com/watch?v=_dD7u_D20T8&t=246s" target="_blank" rel="noopener">Pt 2 · 4:06 Supernovae</a><a class="ts" href="https://www.youtube.com/watch?v=fzTRHJanq58&t=23s" target="_blank" rel="noopener">Pt 3 · 0:23 Low-mass death</a><a class="ts" href="https://www.youtube.com/watch?v=fzTRHJanq58&t=132s" target="_blank" rel="noopener">Pt 3 · 2:12 The onion</a></div>
+      </div>
+    </div>
+
+    <div class="massPick" role="group" aria-label="Choose star mass">
+      <button data-mass="low" aria-pressed="false"><strong>Low-mass star</strong><br><span class="muted">Like our Sun (under ~8 Suns)</span></button>
+      <button data-mass="high" aria-pressed="true"><strong>High-mass star</strong><br><span class="muted">About 25 times the Sun's mass</span></button>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="onion" id="onion"></div>
+        <div class="stageCard" id="stageCard"></div>
+        <div class="row"><button class="btn" id="nextStage">Fuel runs out → next stage</button><button class="btn ghost" id="resetStar">Start over</button></div>
+      </div>
+      <div class="panel">
+        <h3>Your flowchart</h3>
+        <div class="flow" id="flow"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="bePanel" hidden>
+      <h3>Why the furnace shuts off at iron</h3>
+      <p class="hint">Binding energy per nucleon: how tightly each proton or neutron is held in the nucleus. Moving uphill releases energy. Iron-56 sits at the top, so fusing iron (or splitting it) can't release energy.</p>
+      <div class="be"><svg id="beSvg" viewBox="0 0 520 250" role="img" aria-label="Binding energy per nucleon versus mass number, peaking at iron-56"></svg></div>
+    </div>
+
+    <div class="panel">
+      <h3>Where each element on the periodic table came from</h3>
+      <div class="ptkey" id="ptkey"></div>
+      <div class="ptable-wrap"><div class="ptable" id="ptable"></div></div>
+      <p class="hint">Simplified to each element's main source. Lithium, beryllium and boron (still dim at the end) are mostly made when cosmic rays smash into atoms in space. Astronomers now think colliding neutron stars also make much of the universe's gold.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Check the chain</h3>
+      <p>Tap the fusion stages of a high-mass star in order, from first to last.</p>
+      <div class="order" id="orderBtns"></div>
+      <div class="picked" id="orderPicked"><span class="muted" style="background:none">Your order will show here</span></div>
+      <div class="row"><button class="btn ghost" id="orderReset">Clear</button></div>
+      <div class="fb" id="orderFb"></div>
+      <div class="q"><label for="fr_s3a">Why does fusion stop at iron? What happens to the star when it does?</label><textarea id="fr_s3a" data-fr="s3a"></textarea></div>
+      <div class="q"><label for="fr_s3b">Why are carbon and oxygen common in the universe while gold and platinum are rare?</label><textarea id="fr_s3b" data-fr="s3b"></textarea></div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 4 ============ -->
+  <section class="st" id="st-3" role="tabpanel" hidden>
+    <div class="grid2" style="align-items:start">
+      <div style="display:grid;gap:8px"><h2>Your Cosmic Origin Story</h2>
+        <p class="lede">Activity 3. These five elements make up about 97.7% of your body by mass. For each one, decide where it was made, how, and how it escaped into space. Then build your "My Cosmic Origins" card.</p></div>
+      <div class="clue">
+        <div class="lbl">Videos for this station</div><div class="vids"><a class="vidbtn" href="https://www.youtube.com/watch?v=_dD7u_D20T8" target="_blank" rel="noopener">Open video · Part 2: The Origin of the Elements</a><a class="vidbtn" href="https://www.youtube.com/watch?v=fzTRHJanq58" target="_blank" rel="noopener">Open video · Part 3: Where Do Elements Come From?</a></div><div class="lbl">Jump to a moment</div>
+        <div class="row"><a class="ts" href="https://www.youtube.com/watch?v=_dD7u_D20T8&t=25s" target="_blank" rel="noopener">Pt 2 · 0:25 Big Bang elements</a><a class="ts" href="https://www.youtube.com/watch?v=fzTRHJanq58&t=102s" target="_blank" rel="noopener">Pt 3 · 1:42 Planetary nebulae</a><a class="ts" href="https://www.youtube.com/watch?v=fzTRHJanq58&t=240s" target="_blank" rel="noopener">Pt 3 · 4:00 Supernova elements</a></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>You, by mass</h3>
+      <div class="bodybar" id="bodybar"></div>
+      <p class="hint">Twist: by <em>number of atoms</em>, about 62% of your atoms are hydrogen, and nearly all of that hydrogen is left over from the Big Bang, 13.8 billion years ago.</p>
+    </div>
+
+    <div class="elcards" id="elcards"></div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3>Build your card</h3>
+        <div class="q"><label for="pname">Your name (optional)</label><input type="text" id="pname" data-fr="name" placeholder="First name"></div>
+        <div class="q"><label for="fr_s4">Your closing line: connect yourself to the stars in one or two sentences.</label><textarea id="fr_s4" data-fr="s4" placeholder="Every breath I take…"></textarea></div>
+        <p class="hint">Each element appears on your card once you match its origin correctly. Screenshot the card for your infographic, or use it as a draft for your poster or essay.</p>
+      </div>
+      <div class="poster" id="poster"></div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 5 ============ -->
+  <section class="st" id="st-4" role="tabpanel" hidden>
+    <div style="display:grid;gap:8px"><h2>Check &amp; Submit</h2>
+      <p class="lede">Check yourself against the success criteria, then download your final report as a PDF. Keep it for review and upload it to the Canvas assignment.</p></div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Success criteria</h3>
+        <div class="checks" id="checks"></div>
+        <div class="note"><strong>Transfer goal:</strong> the same energy-and-matter reasoning and cause-and-effect chains work for chemical reactions, food webs, and even economies. Where else does a "fuel runs out, so the system changes" chain show up?</div>
+      </div>
+      <div class="panel">
+        <h3>Your final report</h3>
+        <p class="hint">The PDF includes all of your answers, plus review diagrams: star cross-sections at each fusion stage, the life cycles of stars, the element flowchart, the binding-energy curve, a periodic table of element origins, your Cosmic Origins card, and links to every video.</p>
+        <div class="q"><label for="pname2">Your name for the report</label><input type="text" id="pname2" data-fr="name" placeholder="First and last name"></div>
+        <div class="row"><button class="btn" id="pdfBtn">Download my report (PDF)</button></div>
+        <div class="fb" id="pdfFb"></div>
+        <details>
+          <summary>Copy answers as text instead</summary>
+          <textarea id="exportBox" readonly aria-label="All of your answers as text"></textarea>
+          <div class="row"><button class="btn ghost" id="copyBtn">Copy my answers</button><span class="fb" id="copyFb"></span></div>
+          <a href="https://docs.google.com/document/d/1oIaQmYI8t77BW9ZJws50kBQ9dYKpG6m0qawJ-Vlu3hk/copy" target="_blank" rel="noopener">Open a copy of the activity document</a>
+        </details>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>All lesson videos</h3>
+      <div class="vidlist">
+        <a href="https://www.youtube.com/watch?v=O3wRlPNAnrA" target="_blank" rel="noopener"><strong>Part 1: How Does Fusion Power the Sun?</strong><span>Station 1 · Ignite the Core</span></a>
+        <a href="https://www.youtube.com/watch?v=_dD7u_D20T8" target="_blank" rel="noopener"><strong>Part 2: The Origin of the Elements</strong><span>Stations 3 and 4 · Build a Star, Cosmic Origins</span></a>
+        <a href="https://www.youtube.com/watch?v=fzTRHJanq58" target="_blank" rel="noopener"><strong>Part 3: Where Do Elements Come From?</strong><span>Stations 3 and 4 · Build a Star, Cosmic Origins</span></a>
+        <a href="https://www.youtube.com/watch?v=Xo232kyTsO0" target="_blank" rel="noopener"><strong>Part 4: E=mc² Explained</strong><span>Station 2 · Energy Budget</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">Standards: HS-ESS1-1, HS-ESS1-3, HS-PS1-8. Answers save only in this browser on this device.</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const KEY="starforge-v1";
+let S={tab:0,mc:{},fr:{},calc:{},calcOk:{},order:null,elems:{},checks:{}};
+try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} updateDone();}
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- formatting ---------- */
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(x,d=2){ if(x===0) return "0"; const e=Math.floor(Math.log10(Math.abs(x))); if(e>=-2&&e<6) return x.toLocaleString(undefined,{maximumSignificantDigits:4}); const m=x/Math.pow(10,e); return m.toFixed(d)+" × 10"+String(e).split("").map(c=>SUP[c]).join(""); }
+function parseNum(s){
+  if(!s) return NaN; s=String(s).trim().replace(/,/g,"").replace(/\s+/g,"").replace(/[−–]/g,"-");
+  if(/^[+-]?\d*\.?\d+(e[+-]?\d+)?$/i.test(s)) return Number(s);
+  s=s.replace(/[×xX*·]/g,"x");
+  const m=s.match(/^([+-]?\d*\.?\d+)x10\^?\(?([+-]?\d+)\)?$/);
+  if(m) return Number(m[1])*Math.pow(10,Number(m[2]));
+  const m2=s.match(/^10\^?\(?([+-]?\d+)\)?$/); if(m2) return Math.pow(10,Number(m2[1]));
+  return NaN;
+}
+
+/* ---------- tabs ---------- */
+const tabs=$$(".stations button");
+function show(i){ S.tab=i; tabs.forEach((b,k)=>b.setAttribute("aria-selected",k===i?"true":"false"));
+  $$("section.st").forEach((s,k)=>s.hidden=k!==i); if(i===4) buildExport(); simActive=(i===0); save(); }
+tabs.forEach(b=>b.addEventListener("click",()=>{show(+b.dataset.st); window.scrollTo({top:$(".stations").offsetTop-10,behavior:reduce?"auto":"smooth"});}));
+
+/* ---------- MC ---------- */
+const MCFB={m1:["Mass isn't the issue. Think about electric charge.","Right. Like charges repel, and only very fast-moving protons get close enough (about 100,000× smaller than an atom) for the strong force to take over.","The strong force works anywhere, but only at incredibly short distances. What keeps protons from getting that close?"],
+ m2:["Fusion isn't burning. There's no oxygen fire in the Sun.","Not quite. Think about what pulls all of that mass inward.","Yes. Gravity squeezes the core, raising its pressure and temperature until fusion turns on."]};
+$$(".mc").forEach(box=>{ const id=box.dataset.mc, right=+box.dataset.right; const btns=[...box.querySelectorAll("button")];
+  function paint(){ const p=S.mc[id]; btns.forEach((b,k)=>{b.classList.toggle("right",p===k&&k===right);b.classList.toggle("wrong",p===k&&k!==right);});
+    const fb=$(`[data-fb="${id}"]`); if(p==null){fb.textContent="";return;} fb.textContent=MCFB[id][p]; fb.className="fb "+(p===right?"ok":"no"); }
+  btns.forEach((b,k)=>b.addEventListener("click",()=>{S.mc[id]=k;paint();save();})); paint(); });
+
+/* ---------- free response ---------- */
+$$("[data-fr]").forEach(t=>{ const k=t.dataset.fr; if(S.fr[k]) t.value=S.fr[k]; t.addEventListener("input",()=>{S.fr[k]=t.value; $$(`[data-fr="${k}"]`).forEach(o=>{if(o!==t)o.value=t.value;}); save(); if(k==="name"||k==="s4") renderPoster();}); });
+
+/* ================= STATION 1: SIM ================= */
+const cv=$("#sim"), ctx=cv.getContext("2d"); let W=600,H=320,dpr=1, simActive=true, playing=!reduce;
+const R=5, E1=4.289e-12;
+let parts=[],heN=[],fx=[],cnt={b:0,he:0,used:0};
+const tempR=$("#tempR"), densR=$("#densR");
+let T=+tempR.value, lastT=T;
+function resize(){ const r=cv.getBoundingClientRect(); dpr=window.devicePixelRatio||1; W=r.width; H=r.height; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+new ResizeObserver(resize).observe(cv); resize();
+function meanV(){return 0.42*Math.sqrt(T);}
+function addP(edge){ const a=Math.random()*Math.PI*2, v=meanV()*(0.45+Math.random()*1.1);
+  let x=R+Math.random()*(W-2*R), y=R+Math.random()*(H-2*R);
+  if(edge){ if(Math.random()<.5){x=Math.random()<.5?R:W-R;} else {y=Math.random()<.5?R:H-R;} }
+  parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v}); }
+function fuseP(){ if(T<5) return 0; return Math.min(1,Math.pow((T-5)/14,2.2))*0.5; }
+function statusText(){ if(T<5) return "Too cold: protons bounce off each other";
+  if(T<10) return "Warmer: a rare fast pair gets through";
+  if(T<=18) return "Sun-like core (~15 million K): steady fusion";
+  return "Massive-star core: hydrogen burns fast (CNO cycle)"; }
+function step(){
+  const target=+densR.value;
+  while(parts.length<target) addP(parts.length>5);
+  if(parts.length>target+4) parts.length=target;
+  if(T!==lastT){ const f=Math.sqrt(T/lastT); parts.forEach(p=>{p.vx*=f;p.vy*=f;}); lastT=T; }
+  for(const p of parts){ p.x+=p.vx; p.y+=p.vy; if(p.x<R){p.x=R;p.vx=Math.abs(p.vx);} if(p.x>W-R){p.x=W-R;p.vx=-Math.abs(p.vx);} if(p.y<R){p.y=R;p.vy=Math.abs(p.vy);} if(p.y>H-R){p.y=H-R;p.vy=-Math.abs(p.vy);} }
+  const pf=fuseP(), dead=new Set();
+  for(let i=0;i<parts.length;i++){ if(dead.has(i)) continue; const a=parts[i];
+    for(let j=i+1;j<parts.length;j++){ if(dead.has(j)) continue; const b=parts[j]; const dx=b.x-a.x, dy=b.y-a.y, d2=dx*dx+dy*dy;
+      if(d2<4*R*R && d2>0){ const d=Math.sqrt(d2), nx=dx/d, ny=dy/d; const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny; if(rv<=0) continue;
+        const fast=rv>1.3*meanV()?1.8:1;
+        if(Math.random()<pf*fast){ dead.add(i);dead.add(j); const mx=(a.x+b.x)/2,my=(a.y+b.y)/2; fx.push({t:"f",x:mx,y:my,l:18});
+          cnt.used+=2; if(cnt.used%4===0){ cnt.he++; heN.push({x:mx,y:my,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,l:500}); fx.push({t:"ring",x:mx,y:my,l:40}); }
+          break; }
+        // elastic bounce
+        a.vx-=rv*nx; a.vy-=rv*ny; b.vx+=rv*nx; b.vy+=rv*ny; const o=(2*R-d)/2; a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
+        cnt.b++; if(Math.random()<.5) fx.push({t:"r",x:(a.x+b.x)/2,y:(a.y+b.y)/2,l:14}); } } }
+  if(dead.size) parts=parts.filter((_,k)=>!dead.has(k));
+  heN.forEach(h=>{h.x+=h.vx;h.y+=h.vy;h.l--; if(h.x<8||h.x>W-8)h.vx*=-1; if(h.y<8||h.y>H-8)h.vy*=-1;}); heN=heN.filter(h=>h.l>0);
+  fx.forEach(f=>f.l--); fx=fx.filter(f=>f.l>0);
+}
+function coreColor(){ const t=Math.min(1,(T-1)/29); const stops=[[60,10,8],[150,40,20],[230,110,40],[255,200,110]]; const s=t*(stops.length-1), i=Math.min(stops.length-2,Math.floor(s)), f=s-i; return stops[i].map((c,k)=>Math.round(c+(stops[i+1][k]-c)*f)); }
+function draw(){
+  const c=coreColor(); const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*.7);
+  g.addColorStop(0,`rgba(${c},.55)`); g.addColorStop(1,"rgba(7,5,11,1)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  for(const p of parts){ ctx.beginPath(); ctx.arc(p.x,p.y,R,0,Math.PI*2); ctx.fillStyle="#ff6b57"; ctx.fill(); }
+  for(const h of heN){ ctx.globalAlpha=Math.min(1,h.l/80); ctx.beginPath(); ctx.arc(h.x,h.y,8,0,Math.PI*2); ctx.fillStyle="#ffd36b"; ctx.fill(); ctx.fillStyle="#140b02"; ctx.font="bold 8px JetBrains Mono, monospace"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("He",h.x,h.y+.5); ctx.globalAlpha=1; }
+  for(const f of fx){ if(f.t==="f"){ ctx.globalAlpha=f.l/18; ctx.beginPath(); ctx.arc(f.x,f.y,4+(18-f.l)*1.4,0,Math.PI*2); ctx.fillStyle="#fff"; ctx.fill(); }
+    else if(f.t==="ring"){ ctx.globalAlpha=f.l/40; ctx.beginPath(); ctx.arc(f.x,f.y,(40-f.l)*1.6,0,Math.PI*2); ctx.strokeStyle="#ffe9a8"; ctx.lineWidth=2; ctx.stroke(); }
+    else { ctx.globalAlpha=f.l/14; ctx.beginPath(); ctx.arc(f.x,f.y,9,0,Math.PI*2); ctx.strokeStyle="#7fb0ff"; ctx.lineWidth=1.5; ctx.stroke(); } ctx.globalAlpha=1; }
+}
+let frame=0;
+function loop(){ if(simActive&&playing){ step(); draw(); if(++frame%8===0) readouts(); } requestAnimationFrame(loop); }
+function readouts(){ $("#roB").textContent=cnt.b.toLocaleString(); $("#roHe").textContent=cnt.he.toLocaleString(); $("#roE").textContent=cnt.he?sci(cnt.he*E1)+" J":"0 J"; $("#simStatus").textContent=statusText();
+  if(cnt.he>=5&&!S.simDone){S.simDone=true;save();} if(cnt.he>(S.simHe||0)){const prev=S.simHe||0;S.simHe=cnt.he;if(cnt.he-(S._simSaved||0)>=3){S._simSaved=cnt.he;save();}} }
+function setT(){ T=+tempR.value; $("#tempO").textContent=T+" million K"; }
+function setD(){ const v=+densR.value; $("#densO").textContent=v<35?"low":v<60?"medium":"high (crushed core)"; }
+tempR.addEventListener("input",()=>{setT();readouts();}); densR.addEventListener("input",setD);
+$("#simPlay").addEventListener("click",()=>{playing=!playing; $("#simPlay").textContent=playing?"Pause":"Play";});
+$("#simPlay").textContent=playing?"Pause":"Play";
+$("#simReset").addEventListener("click",()=>{cnt={b:0,he:0,used:0};readouts();});
+$("#simSun").addEventListener("click",()=>{tempR.value=15;densR.value=75;setT();setD();readouts();});
+setT();setD(); for(let i=0;i<+densR.value;i++) addP(false); step(); draw(); readouts(); requestAnimationFrame(loop);
+
+/* ================= STATION 2: CALC ================= */
+const H4=4*1.007825, DM=H4-4.002602, KG=DM*1.660539e-27, EJ=KG*9e16, NGAL=1.32e8/EJ;
+const KEYS=[H4,DM,KG,EJ,NGAL], TOL=[0.00006,0.00003,0.012,0.015,0.03];
+function relOk(v,t,tol,abs){ return abs? Math.abs(v-t)<=tol : Math.abs(v-t)/Math.abs(t)<=tol; }
+function checkStep(i){ const inp=$("#c"+i), v=parseNum(inp.value), fb=$(`[data-cfb="${i}"]`); S.calc[i]=inp.value;
+  let ok=false,msg="";
+  if(isNaN(v)){ msg="That doesn't look like a number yet. Try a decimal or something like 4.77e-29."; }
+  else if(i<2){ ok=relOk(v,KEYS[i],TOL[i],true);
+    if(!ok){ if(i===1&&v<0) msg="Negative? Subtract the helium mass from the hydrogen mass, not the other way around.";
+      else if(i===1&&Math.abs(v-0.0287)<0.0003) { ok=true; }
+      else msg=i===0?"Multiply 1.007825 by 4. Keep all six decimal places.":"Use your Step 1 answer minus 4.002602. Your answer should be a small number below 0.1."; } }
+  else { ok=relOk(v,KEYS[i],TOL[i]);
+    if(!ok){ const mant=v/Math.pow(10,Math.floor(Math.log10(Math.abs(v)))), mk=KEYS[i]/Math.pow(10,Math.floor(Math.log10(KEYS[i])));
+      if(i===3&&relOk(v,KG*3e8,0.02)) msg="It looks like you multiplied by c once. Remember c is squared: (3.00 × 10⁸)² = 9.00 × 10¹⁶.";
+      else if(Math.abs(mant-mk)/mk<0.02) msg="The digits are right, but the power of ten is off. Check your exponents.";
+      else if(i===2) msg="Multiply your Δm (about 0.0287) by 1.660539 × 10⁻²⁷. The answer is a tiny number of kilograms.";
+      else if(i===3) msg="Multiply your mass in kg by 9.00 × 10¹⁶ (that's c²). Your answer should be around 10⁻¹² J.";
+      else msg="Divide the energy in one gallon (1.32 × 10⁸ J) by the energy of one fusion reaction from Step 4."; } }
+  if(ok){ const lines=["Correct: 4.031300 amu. That's the starting mass.","Correct: Δm ≈ 0.028698 amu. That's only 0.71% of the original mass.","Correct: about "+sci(KG,3)+" kg.","Correct: about "+sci(EJ,2)+" J from one helium atom. Tiny for one reaction, but the Sun does about 10³⁸ of these every second.","Correct: about "+sci(NGAL,2)+" reactions. That's 30 billion billion, from a speck of hydrogen weighing about 7 × 10⁻⁷ grams."];
+    msg=lines[i]; S.calcOk[i]=true; } else S.calcOk[i]=false;
+  fb.textContent=msg; fb.className="fb "+(ok?"ok":"no"); paintCalc(); save(); }
+function paintCalc(){ $$(".step").forEach((el,i)=>{ el.classList.toggle("solved",!!S.calcOk[i]); const locked=i>0&&!S.calcOk[i-1]; el.classList.toggle("locked",locked); el.querySelectorAll("input,button").forEach(x=>x.disabled=locked); });
+  if(S.calcOk[0]) $("#lblH").textContent="4.031300 amu";
+  $("#beam").style.transform=S.calcOk[0]?"rotate(-4deg)":"rotate(0deg)";
+  $("#lblDm").setAttribute("opacity",S.calcOk[1]?1:0);
+  const cmp=$("#compare"); const was=cmp.hidden; cmp.hidden=!S.calcOk[3]; if(was&&!cmp.hidden) drawBars(); }
+$$("[data-check]").forEach(b=>b.addEventListener("click",()=>checkStep(+b.dataset.check)));
+for(let i=0;i<5;i++){ const inp=$("#c"+i); if(S.calc[i]) inp.value=S.calc[i]; inp.addEventListener("keydown",e=>{if(e.key==="Enter") checkStep(i);}); }
+function drawBars(){ const data=[["TNT",4.2e6,"#7a6b8a"],["Coal",2.4e7,"#8a6b5a"],["Gasoline",4.6e7,"#c28a3a"],["Uranium fission",8.2e13,"#9cc0ff"],["Hydrogen fusion",DM/H4*9e16,"#ffd36b"]];
+  const lo=6,hi=15.5; $("#barList").innerHTML=data.map(d=>`<div class="bar"><span>${d[0]}</span><div class="track"><div class="fill" style="width:0;background:${d[2]}" data-w="${((Math.log10(d[1])-lo)/(hi-lo)*100).toFixed(1)}"></div><span class="val">${sci(d[1],1)} J/kg</span></div></div>`).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$("#barList .fill").forEach(f=>f.style.width=f.dataset.w+"%"))); }
+paintCalc(); if(S.calcOk[3]) drawBars();
+for(let i=0;i<5;i++) if(S.calc[i]&&S.calcOk[i]!=null){ /* restore message */ const v=S.calcOk[i]; if(v) checkStepQuiet(i); }
+function checkStepQuiet(i){ const inp=$("#c"+i); if(inp.value) checkStep(i); }
+
+/* ================= STATION 3: STAR ================= */
+const COL={H:"#c2412d",He:"#e06a2c",C:"#f29b38",Ne:"#f6c453",O:"#f3e39a",Si:"#dfe9ff",Fe:"#8d96a8"};
+const HIGH=[
+ {f:"H",name:"Hydrogen fusion",proc:"Proton-proton chain / CNO cycle",ash:"Helium",temp:"~40 million K",time:"~7 million years",look:"Blue-white main-sequence star",made:[2,7],cause:"Gravity squeezes the young star's core until hydrogen nuclei move fast enough to fuse."},
+ {f:"He",name:"Helium fusion",proc:"Triple-alpha process",ash:"Carbon & oxygen",temp:"~100 million K",time:"~500,000 years",look:"Swells into a red supergiant",made:[6,8],cause:"Hydrogen runs out in the core → fusion pressure drops → gravity crushes the core → it heats to ~100 million K → helium ignites."},
+ {f:"C",name:"Carbon fusion",proc:"Carbon burning",ash:"Neon, sodium & magnesium",temp:"~600 million K",time:"~600 years",look:"Red supergiant, ~1,000× the Sun's radius",made:[10,11,12],cause:"Helium runs out → core contracts and heats → carbon ignites."},
+ {f:"Ne",name:"Neon fusion",proc:"Neon burning",ash:"Oxygen & magnesium",temp:"~1.2 billion K",time:"~1 year",look:"Outside looks calm; the core is racing",made:[13],cause:"Carbon runs out → core contracts and heats → neon ignites."},
+ {f:"O",name:"Oxygen fusion",proc:"Oxygen burning",ash:"Silicon & sulfur",temp:"~1.5 billion K",time:"~6 months",look:"Core is now an onion of shells",made:[14,15,16,17],cause:"Neon runs out → core contracts and heats → oxygen ignites."},
+ {f:"Si",name:"Silicon fusion",proc:"Silicon burning",ash:"Iron (plus calcium, argon, nickel…)",temp:"~3 billion K",time:"~1 day",look:"Iron piles up in the center",made:[18,19,20,21,22,23,24,25,26,27,28],cause:"Oxygen runs out → core contracts and heats → silicon ignites."},
+ {f:"Fe",name:"Iron core: STOP",proc:"No fusion possible",ash:"none",temp:"~3+ billion K",time:"seconds left",look:"Iron core reaches ~1.4 Suns of mass",made:[],cause:"Silicon runs out. Fusing iron would absorb energy instead of releasing it, so nothing holds up the core.",stop:true}];
+const LOW=[
+ {f:"H",name:"Hydrogen fusion",proc:"Proton-proton chain",ash:"Helium",temp:"~15 million K",time:"~10 billion years",look:"Yellow main-sequence star (the Sun today)",made:[2],cause:"Gravity squeezes the young star's core until hydrogen nuclei move fast enough to fuse."},
+ {f:"He",name:"Helium fusion",proc:"Triple-alpha process",ash:"Carbon & oxygen",temp:"~100 million K",time:"~100 million years",look:"Red giant, big enough to swallow Mercury and Venus",made:[6,8,7],cause:"Hydrogen runs out in the core → the core collapses and heats → helium ignites (the 'helium flash')."},
+ {f:"C",name:"End of the line",proc:"Core too cold for carbon (needs ~600 million K)",ash:"none",temp:"below 600 million K",time:"~20 million years of pulses",look:"Thermal pulses fling the outer layers into space",made:[9],cause:"Helium runs out → the core collapses, but the star isn't massive enough to heat it to carbon-fusion temperatures.",stop:true}];
+const SN={made:[]}; for(let z=29;z<=92;z++) SN.made.push(z);
+const SYM="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U".split(" ");
+function pos(z){ if(z===1) return [1,1]; if(z===2) return [1,18];
+  if(z<=10) return [2, z<=4?z-2:z+8]; if(z<=18) return [3, z<=12?z-10:z]; if(z<=36) return [4,z-18]; if(z<=54) return [5,z-36];
+  if(z<=56) return [6,z-54]; if(z<=71) return [9,z-54]; if(z<=86) return [6,z-68]; if(z<=88) return [7,z-86]; return [10,z-86]; }
+const SRC={bb:["Big Bang","#c2412d"],low:["Low-mass stars","#f29b38"],high:["High-mass stars","#9cc0ff"],sn:["Supernova (r-process)","#ffd36b"]};
+const pt=$("#ptable"); const cells={};
+for(let z=1;z<=92;z++){ const [r,c]=pos(z); const d=document.createElement("div"); d.className="el"; d.textContent=SYM[z-1]; d.title=SYM[z-1]+" (Z="+z+")"; d.style.gridRow=r; d.style.gridColumn=c; pt.appendChild(d); cells[z]=d; }
+const sp=document.createElement("div"); sp.className="el gap"; sp.style.gridRow=8; sp.style.gridColumn=1; sp.style.aspectRatio="4"; pt.appendChild(sp);
+$("#ptkey").innerHTML=Object.values(SRC).map(s=>`<span><i style="background:${s[1]}"></i>${s[0]}</span>`).join("")+`<span><i style="background:#1b1724;border:1px solid #30283f"></i>not made yet</span>`;
+
+let mass="high", stage=0, phase="burn"; // phase: burn | sn | remnant | pn
+function stagesFor(){return mass==="high"?HIGH:LOW;}
+function lightTable(){ for(let z=1;z<=92;z++){ cells[z].className="el"; cells[z].style.background=""; }
+  const lit=(z,src)=>{ const c=cells[z]; if(!c||c.dataset.l) return; c.className="el lit"; c.style.background=SRC[src][1]; c.dataset.l=1; };
+  for(let z=1;z<=92;z++) delete cells[z].dataset.l;
+  lit(1,"bb"); lit(2,"bb");
+  const st=stagesFor(), src=mass==="high"?"high":"low";
+  for(let i=0;i<=stage;i++) st[i].made.forEach(z=>lit(z,src));
+  if(mass==="high"&&(phase==="sn"||phase==="remnant")) SN.made.forEach(z=>lit(z,"sn"));
+}
+function onionSVG(){ const st=stagesFor(); let s=`<svg viewBox="0 0 300 300" role="img" aria-label="Cross-section of the star's layers">`;
+  s+=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff2c9" stop-opacity=".9"/><stop offset="1" stop-color="#fff2c9" stop-opacity="0"/></radialGradient></defs>`;
+  if(phase==="pn"){ s+=`<circle cx="150" cy="150" r="125" fill="none" stroke="#6fd3c7" stroke-width="14" opacity=".35"/><circle cx="150" cy="150" r="105" fill="none" stroke="#e66fa8" stroke-width="8" opacity=".35"/><circle cx="150" cy="150" r="60" fill="url(#glow)" opacity=".5"/><circle cx="150" cy="150" r="9" fill="#f4f7ff"/><text x="150" y="182" text-anchor="middle" fill="#f2ede5" font-family="JetBrains Mono, monospace" font-size="11">white dwarf (C + O)</text><text x="150" y="40" text-anchor="middle" fill="#aba2b8" font-family="JetBrains Mono, monospace" font-size="11">planetary nebula</text></svg>`; return s; }
+  if(phase==="sn"){ s+=`<circle cx="150" cy="150" r="148" fill="#fff6d8" style="animation:flash 1.6s ease-out forwards"/><circle cx="150" cy="150" r="20" fill="none" stroke="#ffd36b" stroke-width="4" style="animation:ring 1.6s ease-out forwards"/><circle cx="150" cy="150" r="20" fill="none" stroke="#ff9a3c" stroke-width="3" style="animation:ring 1.6s .3s ease-out forwards"/><circle cx="150" cy="150" r="6" fill="#dfe9ff"/><text x="150" y="285" text-anchor="middle" fill="#ffd36b" font-family="JetBrains Mono, monospace" font-size="12">SUPERNOVA</text></svg>`; return s; }
+  if(phase==="remnant"){ const bh=S.remnant==="bh"; s+=`<circle cx="150" cy="150" r="130" fill="none" stroke="#ff9a3c" stroke-width="2" opacity=".35" stroke-dasharray="4 6"/><circle cx="150" cy="150" r="95" fill="none" stroke="#ffd36b" stroke-width="1.5" opacity=".3" stroke-dasharray="2 8"/>`+
+    (bh?`<circle cx="150" cy="150" r="26" fill="none" stroke="#ff9a3c" stroke-width="3" opacity=".7"/><circle cx="150" cy="150" r="20" fill="#000"/><text x="150" y="196" text-anchor="middle" fill="#f2ede5" font-family="JetBrains Mono, monospace" font-size="11">black hole</text>`
+       :`<circle cx="150" cy="150" r="7" fill="#cfe0ff"/><path d="M150 150 L118 60 M150 150 L182 240" stroke="#9cc0ff" stroke-width="2" opacity=".7"/><text x="150" y="196" text-anchor="middle" fill="#f2ede5" font-family="JetBrains Mono, monospace" font-size="11">neutron star</text>`)+
+    `<text x="150" y="285" text-anchor="middle" fill="#aba2b8" font-family="JetBrains Mono, monospace" font-size="11">debris carries new elements into space</text></svg>`; return s; }
+  const layers=st.slice(0,stage+1).map(x=>x.f); const n=layers.length; const rOut=138, rIn=22;
+  const radii=layers.map((_,i)=>n===1?rOut:rOut-(rOut-rIn)*i/(n-1+0.6));
+  layers.forEach((f,i)=>{ s+=`<circle cx="150" cy="150" r="${radii[i].toFixed(1)}" fill="${COL[f]}" stroke="#0e0b14" stroke-width="1.5"/>`; });
+  layers.forEach((f,i)=>{ const core=i===n-1; const ly=core?150:150-(radii[i]+radii[i+1])/2;
+    s+=`<text x="150" y="${(ly+4).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${core?13:11}" font-weight="600" fill="#140b02">${f}</text>`; });
+  if(!st[stage].stop) s+=`<circle cx="150" cy="150" r="${n===1?40:16}" fill="url(#glow)"/>`;
+  s+=`</svg>`; return s; }
+function stageCardHTML(){ const st=stagesFor();
+  if(phase==="pn") return `<h3>Planetary nebula → white dwarf</h3><p>The outer layers drift away as a glowing shell, carrying carbon, nitrogen and oxygen into space to build new stars and planets. The leftover core is a white dwarf: Earth-sized, with about 60% of the Sun's mass. A sugar cube of it would weigh about a ton.</p>`;
+  if(phase==="sn") return `<h3>Core collapse and supernova</h3><p>In a split second the iron core collapses from the size of the Moon to the size of a city. Protons and electrons are crushed into neutrons. Infalling layers rebound in a shock wave, and the star explodes with more energy than a whole galaxy for a few days. Floods of neutrons slam into nuclei (the <strong>r-process</strong>), building elements heavier than iron, like gold, lead and uranium, in seconds.</p>`;
+  if(phase==="remnant") return `<h3>What's left behind</h3><p>${S.remnant==="bh"?"If the collapsing core is more than about 3 Suns of mass, nothing can stop the collapse. It becomes a <strong>black hole</strong>.":"If the core is about 1.4–3 Suns of mass, neutrons push back and stop the collapse. It becomes a <strong>neutron star</strong>: a city-sized ball where one teaspoon would weigh as much as a mountain."}</p><div class="row"><button class="btn ghost" data-rem="ns">Core 1.4–3 Suns</button><button class="btn ghost" data-rem="bh">Core over 3 Suns</button></div>`;
+  const x=st[stage]; return `<h3>${x.stop?'<span class="stopSign" aria-hidden="true">STOP</span> ':""}${x.name}</h3><dl class="kv"><dt>Fuel</dt><dd>${x.f==="Fe"?"Iron (can't be used)":x.f}</dd><dt>Process</dt><dd>${x.proc}</dd><dt>Product ("ash")</dt><dd>${x.ash}</dd><dt>Core temp</dt><dd class="mono">${x.temp}</dd><dt>Lasts</dt><dd class="mono">${x.time}</dd><dt>Outside</dt><dd>${x.look}</dd></dl>`; }
+function flowHTML(){ const st=stagesFor(); let h=`<div class="fnode"><div class="top"><span>Big Bang</span><span class="mono" style="color:var(--muted);font-weight:400">13.8 billion yrs ago</span></div><div class="meta">Makes hydrogen + helium → gas clouds collapse into a star</div></div>`;
+  for(let i=0;i<=stage;i++){ const x=st[i]; h+=`<div class="farrow">${x.cause}</div>`;
+    h+=`<div class="fnode${x.stop?" stop":""}"><div class="top"><span>${x.stop?'<span class="stopSign" aria-hidden="true" style="width:22px;height:22px;font-size:.4rem;vertical-align:middle">STOP</span> ':""}${x.name}</span><span class="mono" style="color:var(--hot);font-weight:400">${x.temp}</span></div><div class="meta">${x.stop?x.proc:x.f+" → "+x.ash+" · "+x.proc}</div></div>`; }
+  if(phase==="pn") h+=`<div class="farrow">Thermal pulses blow off the outer layers</div><div class="fnode boom"><div class="top"><span>Planetary nebula + white dwarf</span></div><div class="meta">Releases C, N, O into space</div></div>`;
+  if(phase==="sn"||phase==="remnant") h+=`<div class="farrow">Iron core collapses in under a second → shock wave</div><div class="fnode boom"><div class="top"><span>Core-collapse supernova</span></div><div class="meta">r-process: rapid neutron capture → elements heavier than iron. Scatters O, Si, Ca, Fe… into space</div></div>`;
+  if(phase==="remnant") h+=`<div class="farrow">Leftover core</div><div class="fnode"><div class="top"><span>${S.remnant==="bh"?"Black hole":"Neutron star"}</span></div></div>`;
+  return h; }
+function renderStar(){ $("#onion").innerHTML=onionSVG(); $("#stageCard").innerHTML=stageCardHTML(); $("#flow").innerHTML=flowHTML(); lightTable();
+  const st=stagesFor(), btn=$("#nextStage");
+  if(phase==="burn"&&!st[stage].stop){ btn.textContent="Fuel runs out → next stage"; btn.disabled=false; }
+  else if(phase==="burn"&&st[stage].stop){ btn.textContent=mass==="high"?"Collapse! →":"Shed outer layers →"; btn.disabled=false; }
+  else if(phase==="sn"){ btn.textContent="See the remnant →"; btn.disabled=false; }
+  else { btn.textContent="Life cycle complete"; btn.disabled=true; }
+  $("#bePanel").hidden=!(mass==="high"&&(stage>=6)); if(!$("#bePanel").hidden) drawBE();
+  $$("[data-rem]").forEach(b=>b.addEventListener("click",()=>{S.remnant=b.dataset.rem;save();renderStar();}));
+  $$(".massPick button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mass===mass?"true":"false"));
+  if((mass==="high"&&phase==="remnant")||(mass==="low"&&phase==="pn")){ S.starDone=S.starDone||{}; S.starDone[mass]=true; save(); } }
+$("#nextStage").addEventListener("click",()=>{ const st=stagesFor();
+  if(phase==="burn"&&!st[stage].stop) stage++;
+  else if(phase==="burn") phase=mass==="high"?"sn":"pn";
+  else if(phase==="sn"){ phase="remnant"; S.remnant=S.remnant||"ns"; }
+  renderStar(); });
+$("#resetStar").addEventListener("click",()=>{stage=0;phase="burn";renderStar();});
+$$(".massPick button").forEach(b=>b.addEventListener("click",()=>{mass=b.dataset.mass;stage=0;phase="burn";renderStar();}));
+
+function drawBE(){ const pts=[[1,0,"¹H"],[2,1.11],[4,7.07,"⁴He"],[6,5.33],[7,5.61],[12,7.68],[16,7.98,"¹⁶O"],[20,8.03],[24,8.26],[28,8.45],[32,8.49],[40,8.55],[56,8.79,"⁵⁶Fe"],[84,8.72],[107,8.55],[138,8.39],[197,7.92,"¹⁹⁷Au"],[208,7.87],[238,7.57,"²³⁸U"]];
+  const L=48,R2=500,T2=20,B=200, x=a=>L+(a/240)*(R2-L), y=v=>B-(v/9.5)*(B-T2);
+  let s=""; for(let v=0;v<=9;v+=3) s+=`<line x1="${L}" x2="${R2}" y1="${y(v)}" y2="${y(v)}" stroke="#30283f"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" fill="#aba2b8" font-size="11" font-family="JetBrains Mono, monospace">${v}</text>`;
+  for(let a=0;a<=240;a+=60) s+=`<text x="${x(a)}" y="${B+18}" text-anchor="middle" fill="#aba2b8" font-size="11" font-family="JetBrains Mono, monospace">${a}</text>`;
+  s+=`<text x="${(L+R2)/2}" y="${B+38}" text-anchor="middle" fill="#aba2b8" font-size="11" font-family="Atkinson Hyperlegible Next, Verdana, sans-serif">Mass number (protons + neutrons)</text>`;
+  s+=`<text x="14" y="${(T2+B)/2}" text-anchor="middle" fill="#aba2b8" font-size="11" transform="rotate(-90 14 ${(T2+B)/2})" font-family="Atkinson Hyperlegible Next, Verdana, sans-serif">MeV per nucleon</text>`;
+  s+=`<rect x="${x(0)}" y="${T2}" width="${x(56)-x(0)}" height="${B-T2}" fill="#ff9a3c" opacity=".07"/><text x="${x(28)}" y="${y(2.2)}" text-anchor="middle" fill="#ff9a3c" font-size="11" font-family="JetBrains Mono, monospace">fusion releases</text><text x="${x(28)}" y="${y(2.2)+14}" text-anchor="middle" fill="#ff9a3c" font-size="11" font-family="JetBrains Mono, monospace">energy →</text>`;
+  s+=`<text x="${x(150)}" y="${y(4)}" text-anchor="middle" fill="#9cc0ff" font-size="11" font-family="JetBrains Mono, monospace">← fission releases energy</text>`;
+  s+=`<polyline fill="none" stroke="#ffd36b" stroke-width="2" points="${pts.map(p=>x(p[0])+","+y(p[1])).join(" ")}"/>`;
+  pts.forEach(p=>{ const fe=p[0]===56; s+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="${fe?6:3}" fill="${fe?"#ff7a6b":"#ffd36b"}"/>`; if(p[2]) s+=`<text x="${x(p[0])+(p[0]<5?8:0)}" y="${y(p[1])-(fe?12:9)}" text-anchor="${p[0]<5?"start":"middle"}" fill="${fe?"#ff7a6b":"#f2ede5"}" font-size="11" font-family="JetBrains Mono, monospace">${p[2]}</text>`; });
+  $("#beSvg").innerHTML=s; }
+
+/* ordering */
+const ORDER=["Hydrogen","Helium","Carbon","Neon","Oxygen","Silicon"]; let picked=[];
+const shuffled=["Oxygen","Hydrogen","Silicon","Carbon","Helium","Neon"];
+$("#orderBtns").innerHTML=shuffled.map(n=>`<button data-o="${n}">${n} fusion</button>`).join("");
+function paintOrder(){ $$("#orderBtns button").forEach(b=>b.disabled=picked.includes(b.dataset.o));
+  $("#orderPicked").innerHTML=picked.length?picked.map((p,i)=>`<span>${i+1}. ${p}</span>`).join(""):`<span class="muted" style="background:none">Your order will show here</span>`;
+  const fb=$("#orderFb"); if(picked.length<6){fb.textContent="";return;}
+  const ok=picked.every((p,i)=>p===ORDER[i]); S.order=ok; save();
+  fb.className="fb "+(ok?"ok":"no"); fb.textContent=ok?"Correct! Each stage burns the 'ash' of the one before, at a higher temperature and for a much shorter time.":"Not quite. Hint: the product of each stage becomes the fuel of the next. Run the high-mass star above and watch the order."; }
+$("#orderBtns").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; picked.push(b.dataset.o); paintOrder();});
+$("#orderReset").addEventListener("click",()=>{picked=[];paintOrder();});
+if(S.order===true){picked=ORDER.slice();} paintOrder();
+renderStar();
+
+/* ================= STATION 4: ORIGINS ================= */
+const SRCO=["The Big Bang","Low-mass stars","High-mass stars","Both low- and high-mass stars"];
+const MADEO=["Big Bang nucleosynthesis (first few minutes)","CNO cycle (part of hydrogen fusion)","Triple-alpha process (helium fusion)","Helium & neon burning in high-mass stars","Late oxygen & silicon burning"];
+const SPACEO=["Already spread out since the Big Bang","Planetary nebulae (gentle puffs)","Supernova explosions","Both planetary nebulae and supernovae"];
+const ELS=[
+ {s:"O",n:"Oxygen",p:65,c:"#9cc0ff",key:[2,3,2],where:"lungs and water",story:"Forged in the core of a high-mass star, mostly while it fused helium (and later neon), then blasted into space by a supernova.",line:"The oxygen in my lungs was forged in a massive star and blasted out by a supernova."},
+ {s:"C",n:"Carbon",p:18.5,c:"#f29b38",key:[3,2,3],where:"DNA and every cell",story:"Built by the triple-alpha process (three helium nuclei → one carbon) in both low- and high-mass stars. Puffed away by planetary nebulae and blown out by supernovae.",line:"The carbon in my DNA was made when three helium nuclei fused inside a dying star."},
+ {s:"H",n:"Hydrogen",p:9.5,c:"#c2412d",key:[0,0,0],where:"water and every molecule",story:"The oldest element. Made in the first few minutes after the Big Bang, 13.8 billion years ago. It was never inside a star's core at all.",line:"The hydrogen in my body is 13.8 billion years old, left over from the Big Bang."},
+ {s:"N",n:"Nitrogen",p:3.2,c:"#e66fa8",key:[3,1,3],where:"proteins and DNA",story:"Built up by the CNO cycle, a way stars fuse hydrogen using carbon, nitrogen and oxygen as helpers. Released by dying low-mass stars and by massive stars.",line:"The nitrogen in my proteins was built by the CNO cycle and shed by dying stars."},
+ {s:"Ca",n:"Calcium",p:1.5,c:"#dfe9ff",key:[2,4,2],where:"bones and teeth",story:"Made in a high-mass star's final days, during oxygen and silicon burning, then scattered by a supernova.",line:"The calcium in my bones was made in a massive star's last days and scattered by a supernova."}];
+$("#bodybar").innerHTML=ELS.map(e=>`<div style="flex:${e.p};background:${e.c}" title="${e.n} ${e.p}%">${e.p>=3?e.s+" "+e.p+"%":e.s}</div>`).join("")+`<div style="flex:2.3;background:#4a4058;color:#f2ede5" title="Everything else 2.3%">…</div>`;
+function opts(list,sel){return `<option value="">Choose…</option>`+list.map((o,i)=>`<option value="${i}"${sel===i?" selected":""}>${o}</option>`).join("");}
+function renderEls(){ $("#elcards").innerHTML=ELS.map((e,k)=>{ const st=S.elems[e.s]||{}; const a=st.a||[];
+  const cls=i=>st.checked? (String(a[i])===String(e.key[i])?"sel ok":"sel no"):"sel";
+  return `<div class="elcard${st.solved?" solved":""}" data-el="${e.s}"><div class="elhead"><div class="sym" style="background:${e.c}">${e.s}</div><div><h3>${e.n}</h3><div class="pct">${e.p}% of body mass · in your ${e.where}</div></div></div>
+  <label class="${cls(0)}"><span>Stellar source</span><select data-i="0">${opts(SRCO,a[0])}</select></label>
+  <label class="${cls(1)}"><span>How was it made?</span><select data-i="1">${opts(MADEO,a[1])}</select></label>
+  <label class="${cls(2)}"><span>How did it get into space?</span><select data-i="2">${opts(SPACEO,a[2])}</select></label>
+  <div class="row"><button class="btn" data-chk="${e.s}">Check</button><span class="fb ${st.solved?"ok":(st.checked?"no":"")}">${st.solved?"All three correct!":(st.checked?"Red boxes need another look.":"")}</span></div>
+  ${st.solved?`<div class="story">${e.story}</div>`:""}</div>`; }).join(""); }
+$("#elcards").addEventListener("change",e=>{ const sel=e.target.closest("select"); if(!sel) return; const card=sel.closest(".elcard"), s=card.dataset.el;
+  S.elems[s]=S.elems[s]||{a:[]}; S.elems[s].a=S.elems[s].a||[]; S.elems[s].a[+sel.dataset.i]=sel.value===""?null:+sel.value; S.elems[s].checked=false; save(); });
+$("#elcards").addEventListener("click",e=>{ const b=e.target.closest("[data-chk]"); if(!b) return; const s=b.dataset.chk, el=ELS.find(x=>x.s===s);
+  const st=S.elems[s]=S.elems[s]||{a:[]}; st.checked=true; st.solved=el.key.every((v,i)=>st.a&&st.a[i]===v); save(); renderEls(); renderPoster(); });
+function renderPoster(){ const name=(S.fr.name||"").trim(); const solved=ELS.filter(e=>(S.elems[e.s]||{}).solved);
+  $("#poster").innerHTML=`<div class="eyebrow">My Cosmic Origins</div><h3>${name?escapeHTML(name)+" is made of stardust":"I am made of stardust"}</h3>
+  <ul>${ELS.map(e=>{const ok=(S.elems[e.s]||{}).solved; return `<li style="opacity:${ok?1:.35}"><div class="s" style="background:${e.c}">${e.s}</div><div>${ok?e.line:"Match "+e.n+"'s origin to unlock this line."}</div></li>`;}).join("")}</ul>
+  <p class="close">${S.fr.s4?escapeHTML(S.fr.s4):"Your closing line will appear here."}</p>
+  <p class="muted mono" style="font-size:.75rem">${solved.length}/5 elements traced · these five make up about 97.7% of my body</p>`; }
+function escapeHTML(t){return t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+renderEls(); renderPoster();
+
+/* ================= STATION 5 ================= */
+const CRIT=["I can explain how nuclear fusion works and calculate the energy released using E = mc².","I can trace the cause-and-effect chain of element formation from hydrogen to iron and beyond.","I can explain why some elements are abundant while others are rare.","I can connect my body's elemental composition to specific stellar processes.","I can apply energy-matter reasoning to other nuclear and chemical processes."];
+$("#checks").innerHTML=CRIT.map((c,i)=>`<label><input type="checkbox" id="crit${i}" ${S.checks[i]?"checked":""}><span>${c}</span></label>`).join("");
+$("#checks").addEventListener("change",e=>{const m=e.target.id.match(/crit(\d)/); if(m){S.checks[m[1]]=e.target.checked; save();}});
+function buildExport(){ const fr=k=>(S.fr[k]||"(not answered yet)").trim();
+  const c=i=>S.calcOk[i]?(S.calc[i]||""):"(not finished)";
+  const el=ELS.map(e=>{const st=S.elems[e.s]||{}; const a=st.a||[]; return `${e.n} (${e.s})\n  Stellar source: ${a[0]!=null?SRCO[a[0]]:"—"}\n  How it was made: ${a[1]!=null?MADEO[a[1]]:"—"}\n  How it got into space: ${a[2]!=null?SPACEO[a[2]]:"—"}${st.solved?"  ✓":""}`;}).join("\n");
+  $("#exportBox").value=
+`NUCLEAR FUSION & ELEMENT FORMATION · Star Forge Lab answers${S.fr.name?" · "+S.fr.name:""}
+
+STATION 1: IGNITE THE CORE
+Conditions for fusion: ${fr("s1")}
+
+ACTIVITY 1: FUSION ENERGY BUDGET
+Step 1 (mass of 4 H): ${c(0)} amu
+Step 2 (mass defect): ${c(1)} amu
+Step 3 (mass defect in kg): ${c(2)} kg
+Step 4 (energy, E = mc²): ${c(3)} J
+Challenge (reactions per gallon of gasoline): ${c(4)}
+Why fusion beats chemical energy: ${fr("s2")}
+
+ACTIVITY 2: ELEMENT FORMATION FLOWCHART
+Main sequence: H → He (proton-proton chain / CNO cycle)
+→ He → C & O (triple-alpha, ~100 million K)
+→ C → Ne, Mg (~600 million K)
+→ Ne → O, Mg (~1.2 billion K)
+→ O → Si, S (~1.5 billion K)
+→ Si → Fe (~3 billion K)
+→ STOP at iron → core collapse → supernova → r-process makes elements heavier than iron
+(Low-mass stars stop after C & O and release them in a planetary nebula.)
+Stage order check: ${S.order===true?"correct":"not completed"}
+Why fusion stops at iron: ${fr("s3a")}
+Why C and O are common but gold is rare: ${fr("s3b")}
+
+ACTIVITY 3: MY COSMIC ORIGINS
+${el}
+Closing line: ${fr("s4")}
+`; }
+$("#copyBtn").addEventListener("click",()=>{ buildExport(); const t=$("#exportBox");
+  const done=()=>{$("#copyFb").textContent="Copied. Paste it into your activity doc.";$("#copyFb").className="fb ok";};
+  try{ navigator.clipboard.writeText(t.value).then(done,()=>{t.select();$("#copyFb").textContent="Text selected. Press Ctrl+C (or ⌘+C) to copy.";}); }catch(e){ t.select(); $("#copyFb").textContent="Text selected. Press Ctrl+C (or ⌘+C) to copy."; } });
+
+/* ================= PDF REPORT ================= */
+const VIDS=[
+ {p:"Part 1",t:"How Does Fusion Power the Sun?",id:"O3wRlPNAnrA",sec:"Station 1"},
+ {p:"Part 2",t:"The Origin of the Elements",id:"_dD7u_D20T8",sec:"Stations 3 and 4"},
+ {p:"Part 3",t:"Where Do Elements Come From? (life cycle of stars)",id:"fzTRHJanq58",sec:"Stations 3 and 4"},
+ {p:"Part 4",t:"E=mc² Explained",id:"Xo232kyTsO0",sec:"Station 2"}];
+const vurl=(id,t)=>"https://www.youtube.com/watch?v="+id+(t?"&t="+t+"s":"");
+const RP={ink:"#1d1a24",muted:"#6b6478",line:"#ddd6e4",soft:"#f6f2ee",acc:"#c8620f",F:"Helvetica, Arial, sans-serif"};
+function xe(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function svgDoc(w,h,inner,bg){return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${bg||"#ffffff"}"/>${inner}</svg>`;}
+function tx(x,y,str,o){o=o||{};return `<text x="${x}" y="${y}" font-family="${RP.F}" font-size="${o.s||12}" fill="${o.c||RP.ink}" text-anchor="${o.a||"middle"}" font-weight="${o.w||400}"${o.i?' font-style="italic"':""}>${xe(str)}</text>`;}
+function txl(x,y,lines,o){o=o||{};const l=(o.s||12)*1.25;return lines.map((s,i)=>tx(x,y+i*l,s,o)).join("");}
+function wrapW(str,n){const out=[];let cur="";String(str).split(/\s+/).forEach(w=>{if(!w)return;if((cur+" "+w).trim().length>n){if(cur)out.push(cur);cur=w;}else cur=(cur+" "+w).trim();});if(cur)out.push(cur);return out;}
+function arr(x1,y1,x2,y2,c){c=c||RP.muted;const a=Math.atan2(y2-y1,x2-x1),h=8;return `<line x1="${x1}" y1="${y1}" x2="${x2-Math.cos(a)*3}" y2="${y2-Math.sin(a)*3}" stroke="${c}" stroke-width="1.8"/><path d="M${x2} ${y2} L${x2-h*Math.cos(a-0.45)} ${y2-h*Math.sin(a-0.45)} L${x2-h*Math.cos(a+0.45)} ${y2-h*Math.sin(a+0.45)}Z" fill="${c}"/>`;}
+const GRAD=`<defs>
+<radialGradient id="gms"><stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#ffd84d"/><stop offset="1" stop-color="#f29b38"/></radialGradient>
+<radialGradient id="grg"><stop offset="0" stop-color="#ffd08a"/><stop offset=".6" stop-color="#f07a2c"/><stop offset="1" stop-color="#b93a22"/></radialGradient>
+<radialGradient id="grsg"><stop offset="0" stop-color="#ffb070"/><stop offset=".6" stop-color="#d4452a"/><stop offset="1" stop-color="#7a1a12"/></radialGradient>
+<radialGradient id="gwd"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcd2ff"/></radialGradient>
+<radialGradient id="gneb"><stop offset="0" stop-color="#b07ad8" stop-opacity=".7"/><stop offset="1" stop-color="#b07ad8" stop-opacity="0"/></radialGradient>
+<radialGradient id="ghot"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#fff2c9"/><stop offset="1" stop-color="#fff2c9" stop-opacity="0"/></radialGradient>
+</defs>`;
+function picNebula(cx,cy){return [[0,0,26],[-14,-8,16],[16,6,18],[6,-14,14],[-10,12,14]].map(a=>`<circle cx="${cx+a[0]}" cy="${cy+a[1]}" r="${a[2]}" fill="url(#gneb)"/>`).join("")+`<circle cx="${cx-4}" cy="${cy+2}" r="2" fill="#ffe9a8"/>`;}
+function picStar(cx,cy,r,g){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${g})"/>`;}
+function picPN(cx,cy){return `<circle cx="${cx}" cy="${cy}" r="24" fill="none" stroke="#3fb8a8" stroke-width="7" opacity=".55"/><circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#e66fa8" stroke-width="4" opacity=".55"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="#ffffff" stroke="#8aa6d8"/>`;}
+function picWD(cx,cy){return `<circle cx="${cx}" cy="${cy}" r="7" fill="url(#gwd)" stroke="#8aa6d8"/>`;}
+function picSN(cx,cy){let p="";for(let i=0;i<32;i++){const a=i*Math.PI/16, r=i%2?16:34;p+=(i?"L":"M")+(cx+r*Math.cos(a)).toFixed(1)+" "+(cy+r*Math.sin(a)).toFixed(1);}return `<path d="${p}Z" fill="#ffd36b" stroke="#f07a2c" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="10" fill="#ffffff"/>`;}
+function picNS(cx,cy){return `<line x1="${cx-16}" y1="${cy-26}" x2="${cx+16}" y2="${cy+26}" stroke="#7fa8f0" stroke-width="3" opacity=".7"/><circle cx="${cx}" cy="${cy}" r="6" fill="#cfe0ff" stroke="#4f78c8"/>`;}
+function picBH(cx,cy){return `<ellipse cx="${cx}" cy="${cy}" rx="24" ry="8" fill="none" stroke="#f07a2c" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="12" fill="#000"/><path d="M${cx-24} ${cy} A24 8 0 0 0 ${cx+24} ${cy}" fill="none" stroke="#ffb04d" stroke-width="3"/>`;}
+
+function figFusionChain(){ const W=760,H=150; const st=[["Gravity","pulls the star's huge mass toward the center"],["Hot, dense core","about 15 million K and crushing pressure"],["Fast collisions","protons overcome their electric repulsion"],["Strong force wins","4 hydrogen nuclei → 1 helium nucleus"],["Energy released","0.7% of the mass leaves as light and heat (E = mc²)"]];
+  const fills=["#f1e6fb","#fde2cf","#fdecc4","#fff6da","#e3edff"]; let s="";
+  st.forEach((b,i)=>{const x=i*157; s+=`<rect x="${x+1}" y="14" width="130" height="118" rx="10" fill="${fills[i]}" stroke="${RP.line}"/>`+tx(x+66,40,b[0],{s:14,w:700})+txl(x+66,62,wrapW(b[1],19),{s:11.5,c:"#3b3546"}); if(i<4) s+=arr(x+133,73,x+155,73,RP.acc);});
+  return svgDoc(W,H,s); }
+function figMass(){ const W=760,H=180,x0=140,bw=590,he=bw*4.002602/H4; let s="";
+  s+=tx(x0-10,52,"4 × ¹H",{a:"end",s:14,w:700})+`<rect x="${x0}" y="30" width="${bw}" height="34" rx="4" fill="#f6b8aa"/>`+`<rect x="${x0+he}" y="30" width="${bw-he}" height="34" fill="${RP.acc}"/>`+tx(x0+12,52,"4.031300 amu",{a:"start",s:13});
+  s+=tx(x0-10,112,"1 × ⁴He",{a:"end",s:14,w:700})+`<rect x="${x0}" y="90" width="${he}" height="34" rx="4" fill="#ffe08a"/>`+tx(x0+12,112,"4.002602 amu",{a:"start",s:13});
+  s+=`<line x1="${x0+he}" y1="24" x2="${x0+he}" y2="130" stroke="${RP.muted}" stroke-dasharray="3 3"/>`;
+  s+=arr(x0+bw-60,158,x0+bw-2,68,RP.acc)+tx(x0+bw-66,165,"Δm = 0.028698 amu, only 0.71% of the mass. It leaves the star as energy.",{a:"end",s:12.5,w:700,c:RP.acc});
+  return svgDoc(W,H,s); }
+function figBars(){ const W=760,H=250,x0=170,bw=470,lo=6,hi=15.5,xs=v=>x0+(Math.log10(v)-lo)/(hi-lo)*bw;
+  const d=[["TNT",4.2e6,"#a99bb8"],["Coal",2.4e7,"#b08a74"],["Gasoline",4.6e7,"#d79a45"],["Uranium fission",8.2e13,"#7fa8f0"],["Hydrogen fusion",DM/H4*9e16,"#f0b52a"]]; let s="";
+  [6,9,12,15].forEach(e=>{const x=xs(Math.pow(10,e)); s+=`<line x1="${x}" y1="14" x2="${x}" y2="206" stroke="${RP.line}"/><text x="${x}" y="224" font-family="${RP.F}" font-size="12" fill="${RP.muted}" text-anchor="middle">10<tspan dy="-5" font-size="9">${e}</tspan></text>`;});
+  d.forEach((r,i)=>{const y=22+i*38; s+=tx(x0-10,y+16,r[0],{a:"end",s:13,w:i===4?700:400})+`<rect x="${x0}" y="${y}" width="${(xs(r[1])-x0).toFixed(1)}" height="24" rx="3" fill="${r[2]}"/>`+tx(xs(r[1])+8,y+16,sciPlain(r[1])+" J/kg",{a:"start",s:11.5,c:RP.muted});});
+  s+=tx(x0+bw/2,244,"Energy released per kilogram of fuel (log scale: each grid line is 1,000× more)",{s:11.5,c:RP.muted});
+  return svgDoc(W,H,s); }
+function sciPlain(x){const e=Math.floor(Math.log10(Math.abs(x)));return (x/Math.pow(10,e)).toFixed(1)+" × 10^"+e;}
+function onionG(cx,cy,r,layers,stop){ const n=layers.length,rIn=r*0.16; const rad=layers.map((_,i)=>n===1?r:r-(r-rIn)*i/(n-1+0.6)); let s="";
+  layers.forEach((f,i)=>{s+=`<circle cx="${cx}" cy="${cy}" r="${rad[i].toFixed(1)}" fill="${COL[f]}" stroke="#ffffff" stroke-width="1"/>`;});
+  layers.forEach((f,i)=>{const core=i===n-1, ly=core?cy:cy-(rad[i]+rad[i+1])/2; if(!core&&i>0&&rad[i]-rad[i+1]<11) return; s+=tx(cx,ly+3.5,f,{s:core?11:9,w:700,c:"#140b02"});});
+  if(stop) s+=`<circle cx="${cx}" cy="${cy}" r="${r+4}" fill="none" stroke="#c8312a" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+  return s; }
+function figOnions(list,extra){ const n=list.length+(extra?1:0),W=760,cell=W/n,r=Math.min(cell/2-10,48),H=250; let s=GRAD;
+  list.forEach((x,i)=>{const cx=cell*(i+.5),cy=106; s+=txl(cx,20,wrapW((i+1)+". "+x.name,16),{s:11.5,w:700});
+    s+=onionG(cx,cy,r,list.slice(0,i+1).map(z=>z.f),x.stop);
+    s+=tx(cx,176,x.temp,{s:10.5,c:RP.acc,w:700})+tx(cx,191,x.time,{s:10.5,c:RP.muted})+txl(cx,208,wrapW(x.stop?"no more fusion":"makes "+x.ash,18),{s:10,c:"#3b3546"});});
+  if(extra){const cx=cell*(n-.5); s+=txl(cx,20,wrapW(n+". "+extra.name,16),{s:11.5,w:700})+extra.pic(cx,106)+txl(cx,176,wrapW(extra.note,18),{s:10,c:"#3b3546"});}
+  return svgDoc(W,H,s); }
+function figLifeCycle(){ const W=780,H=330; let s=GRAD;
+  s+=picNebula(60,165)+txl(60,212,["Nebula","gas and dust collapse"],{s:11});
+  s+=picStar(190,165,18,"gms")+txl(190,207,["Main-sequence star","fuses H → He"],{s:11});
+  s+=`<line x1="211" y1="165" x2="246" y2="165" stroke="${RP.muted}" stroke-width="1.8"/>`+arr(246,165,290,94)+arr(246,165,282,240);
+  s+=tx(292,40,"Low mass (like the Sun)",{s:11.5,w:700,c:"#9a5a0c",a:"end"})+tx(282,318,"High mass (over ~8 Suns)",{s:11.5,w:700,c:"#2f5fb3",a:"end"});
+  s+=picStar(330,75,30,"grg")+txl(330,124,["Red giant","fuses He → C, O"],{s:11});
+  s+=arr(366,75,438,75)+picPN(475,75)+txl(475,118,["Planetary nebula","outer layers drift off"],{s:11});
+  s+=arr(504,75,592,75)+picWD(620,75)+txl(620,104,["White dwarf","Earth-sized C/O core"],{s:11});
+  s+=picStar(330,250,40,"grsg")+txl(330,306,["Red supergiant","fuses up to iron"],{s:11});
+  s+=arr(374,250,432,250)+picSN(475,250)+txl(475,300,["Supernova","r-process: elements","heavier than iron"],{s:11});
+  s+=arr(512,238,596,212)+picNS(620,205)+txl(660,200,["Neutron star","core 1.4–3 Suns"],{s:11,a:"start"});
+  s+=arr(512,262,596,282)+picBH(625,290)+txl(660,286,["Black hole","core over 3 Suns"],{s:11,a:"start"});
+  return svgDoc(W,H,s); }
+function figLadder(){ const rows=[
+   {chip:"H → He",f:"H",name:"Hydrogen fusion",p:"Proton-proton chain / CNO cycle",t:"~40 million K",d:"~7 million yr"},
+   {chip:"He → C, O",f:"He",name:"Helium fusion",p:"Triple-alpha process",t:"~100 million K",d:"~500,000 yr"},
+   {chip:"C → Ne, Na, Mg",f:"C",name:"Carbon fusion",p:"Carbon burning",t:"~600 million K",d:"~600 yr"},
+   {chip:"Ne → O, Mg",f:"Ne",name:"Neon fusion",p:"Neon burning",t:"~1.2 billion K",d:"~1 yr"},
+   {chip:"O → Si, S",f:"O",name:"Oxygen fusion",p:"Oxygen burning",t:"~1.5 billion K",d:"~6 months"},
+   {chip:"Si → Fe",f:"Si",name:"Silicon fusion",p:"Silicon burning (also makes Ca, Ar, Ni)",t:"~3 billion K",d:"~1 day"},
+   {chip:"Fe: STOP",f:"Fe",name:"Iron core",p:"Fusing iron absorbs energy, so the furnace shuts off",t:"",d:"",stop:true},
+   {chip:"Supernova",f:"boom",name:"Core collapse → supernova",p:"r-process: rapid neutron capture makes gold, lead, uranium",t:"seconds",d:""},
+   {chip:"Remnant",f:"rem",name:"Neutron star or black hole",p:"Debris scatters O, Si, Ca, Fe and heavy elements into space",t:"",d:""}];
+  const W=760,rh=48,gap=30,H=rows.length*(rh+gap)+40; let s="";
+  rows.forEach((r,i)=>{const y=i*(rh+gap)+4; const fill=r.stop?"#fde8e6":r.f==="boom"?"#fff4d6":RP.soft, stroke=r.stop?"#c8312a":RP.line;
+    s+=`<rect x="1" y="${y}" width="${W-2}" height="${rh}" rx="8" fill="${fill}" stroke="${stroke}"/>`;
+    const cf=COL[r.f]||(r.f==="boom"?"#ffd36b":"#b9c7e6"); s+=`<rect x="8" y="${y+8}" width="150" height="${rh-16}" rx="6" fill="${cf}"/>`+tx(83,y+29,r.chip,{s:13,w:700,c:"#140b02"});
+    s+=tx(172,y+21,r.name,{a:"start",s:13.5,w:700})+tx(172,y+38,r.p,{a:"start",s:11,c:"#3b3546"});
+    if(r.t) s+=tx(W-12,y+21,r.t,{a:"end",s:12,w:700,c:RP.acc}); if(r.d) s+=tx(W-12,y+38,r.d,{a:"end",s:11,c:RP.muted});
+    if(i<rows.length-1){ s+=arr(83,y+rh+2,83,y+rh+gap-2,RP.acc); s+=tx(100,y+rh+19,i<5?"fuel runs out → gravity squeezes the core → it gets hotter → next fuel ignites":i===5?"silicon runs out → nothing can hold the iron core up":"leftover core",{a:"start",s:10.5,c:RP.muted,i:1}); } });
+  s+=tx(8,H-10,"Low-mass stars stop after helium fusion (C, O) and release their outer layers as a planetary nebula, leaving a white dwarf.",{a:"start",s:11,c:"#3b3546"});
+  return svgDoc(W,H,s); }
+const PSRC={bb:["Big Bang","#e8735a"],cr:["Cosmic rays","#c9c3d4"],low:["Dying low-mass stars","#f6b04a"],high:["High-mass stars","#7fa8f0"],sn:["Supernovae & neutron star collisions","#f3d35a"]};
+function srcOf(z){if(z<=2)return"bb";if(z<=5)return"cr";if(z===6||z===7||z===9)return"low";if(z<=28)return"high";return"sn";}
+function figPeriodic(){ const W=760,c=40,x0=20,H=470; let s="";
+  for(let z=1;z<=92;z++){const [r,col]=pos(z),x=x0+(col-1)*c,y=6+(r-1)*42; s+=`<rect x="${x+1}" y="${y+1}" width="${c-2}" height="${c-2}" rx="3" fill="${PSRC[srcOf(z)][1]}"/>`+tx(x+c/2,y+24,SYM[z-1],{s:13,w:700,c:"#140b02"})+tx(x+4,y+11,String(z),{s:7.5,a:"start",c:"#3b3546"});}
+  s+=tx(x0+2*c+c/2,6+5*42+24,"57–71",{s:8,c:RP.muted})+tx(x0+2*c+c/2,6+6*42+24,"89+",{s:8,c:RP.muted});
+  let lx=x0; Object.values(PSRC).forEach(v=>{s+=`<rect x="${lx}" y="${H-30}" width="14" height="14" rx="2" fill="${v[1]}"/>`+tx(lx+20,H-19,v[0],{a:"start",s:11.5}); lx+=20+v[0].length*6.4+18;});
+  return svgDoc(W,H,s); }
+function figBinding(){ const pts=[[1,0,"¹H"],[2,1.11],[4,7.07,"⁴He"],[6,5.33],[7,5.61],[12,7.68],[16,7.98,"¹⁶O"],[20,8.03],[24,8.26],[28,8.45],[32,8.49],[40,8.55],[56,8.79,"⁵⁶Fe"],[84,8.72],[107,8.55],[138,8.39],[197,7.92,"¹⁹⁷Au"],[208,7.87],[238,7.57,"²³⁸U"]];
+  const W=760,H=320,L=70,R2=740,T2=24,B=250,x=a=>L+(a/240)*(R2-L),y=v=>B-(v/9.5)*(B-T2); let s="";
+  for(let v=0;v<=9;v+=3) s+=`<line x1="${L}" x2="${R2}" y1="${y(v)}" y2="${y(v)}" stroke="${RP.line}"/>`+tx(L-8,y(v)+4,String(v),{a:"end",s:11,c:RP.muted});
+  for(let a=0;a<=240;a+=60) s+=tx(x(a),B+18,String(a),{s:11,c:RP.muted});
+  s+=tx((L+R2)/2,B+40,"Mass number (protons + neutrons)",{s:12,c:RP.muted})+`<text x="18" y="${(T2+B)/2}" font-family="${RP.F}" font-size="12" fill="${RP.muted}" text-anchor="middle" transform="rotate(-90 18 ${(T2+B)/2})">Binding energy per nucleon (MeV)</text>`;
+  s+=`<rect x="${x(0)}" y="${T2}" width="${x(56)-x(0)}" height="${B-T2}" fill="#f07a2c" opacity=".08"/>`+tx(x(28),y(2.6),"fusion releases",{s:11.5,c:RP.acc,w:700})+tx(x(28),y(2.6)+15,"energy →",{s:11.5,c:RP.acc,w:700})+tx(x(150),y(4.2),"← fission releases energy",{s:11.5,c:"#2f5fb3",w:700});
+  s+=`<polyline fill="none" stroke="#e0a21a" stroke-width="2.5" points="${pts.map(p=>x(p[0])+","+y(p[1])).join(" ")}"/>`;
+  pts.forEach(p=>{const fe=p[0]===56; s+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="${fe?6:3.5}" fill="${fe?"#c8312a":"#e0a21a"}"/>`; if(p[2]) s+=tx(x(p[0])+(p[0]<5?9:0),y(p[1])-(fe?12:9),p[2],{a:p[0]<5?"start":"middle",s:11.5,w:fe?700:400,c:fe?"#c8312a":RP.ink});});
+  s+=tx(x(56)+10,y(8.79)+26,"Peak: iron-56",{a:"start",s:11.5,w:700,c:"#c8312a"});
+  return svgDoc(W,H,s); }
+const ORIGCOL={H:"#e8735a",O:"#7fa8f0",C:"#f6b04a",N:"#f6b04a",Ca:"#7fa8f0"};
+function figBody(){ const W=760,H=120,x0=10,bw=740; let s="",x=x0; const segs=ELS.map(e=>[e.s+" "+e.p+"%",e.p,ORIGCOL[e.s]]).concat([["other",2.3,"#d8d2df"]]);
+  segs.forEach((g,i)=>{const w=bw*g[1]/100; s+=`<rect x="${x}" y="14" width="${w}" height="42" fill="${g[2]}" stroke="#ffffff"/>`; if(w>60) s+=tx(x+w/2,40,g[0],{s:13,w:700,c:"#140b02"}); else s+=`<line x1="${x+w/2}" y1="56" x2="${x+w/2}" y2="${66+(i%2)*14}" stroke="${RP.muted}"/>`+tx(x+w/2,78+(i%2)*14,g[0],{s:10.5}); x+=w;});
+  let lx=x0; [["Big Bang","#e8735a"],["Low-mass stars (and massive stars)","#f6b04a"],["High-mass stars + supernovae","#7fa8f0"]].forEach(v=>{s+=`<rect x="${lx}" y="${H-16}" width="12" height="12" rx="2" fill="${v[1]}"/>`+tx(lx+18,H-6,v[0],{a:"start",s:11}); lx+=18+v[0].length*6+22;});
+  return svgDoc(W,H,s); }
+function figPoster(){ const name=(S.fr.name||"").trim(); const close=wrapW(S.fr.s4||"",78); const W=760,H=150+ELS.length*46+close.length*20+30; let s=`<defs><radialGradient id="pg" cx=".85" cy="0" r="1.1"><stop offset="0" stop-color="#4a1d14"/><stop offset=".55" stop-color="#1b1124"/><stop offset="1" stop-color="#0e0b14"/></radialGradient></defs><rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="url(#pg)"/>`;
+  s+=tx(32,40,"MY COSMIC ORIGINS",{a:"start",s:12,w:700,c:"#ff9a3c"})+tx(32,78,name?name+" is made of stardust":"I am made of stardust",{a:"start",s:28,w:700,c:"#f2ede5"});
+  ELS.forEach((e,i)=>{const ok=(S.elems[e.s]||{}).solved,y=108+i*46; s+=`<g opacity="${ok?1:.35}"><rect x="32" y="${y}" width="36" height="36" rx="6" fill="${e.c}"/>`+tx(50,y+24,e.s,{s:16,w:700,c:"#140b02"})+tx(82,y+23,ok?e.line:"Not traced yet: "+e.n,{a:"start",s:13.5,c:"#f2ede5"})+`</g>`;});
+  const yc=108+ELS.length*46+18; s+=txl(32,yc,close.length?close:["(No closing line yet.)"],{a:"start",s:14,i:1,c:"#ffd36b"});
+  return svgDoc(W,H,s,"#ffffff"); }
+async function rast(svg){ const m=svg.match(/width="(\d+)" height="(\d+)"/), w=+m[1], h=+m[2];
+  const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"})); const img=new Image(); img.src=url; await img.decode();
+  const k=2,c=document.createElement("canvas"); c.width=w*k; c.height=h*k; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+  return {d:c.toDataURL("image/png"),r:h/w}; }
+const SUPM={"⁻":"-","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9"};
+function pdfT(t){return String(t==null?"":t).replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>"^"+[...m].map(c=>SUPM[c]).join("")).replace(/→/g,"->").replace(/←/g,"<-").replace(/Δ/g,"delta ").replace(/≈/g,"~").replace(/[✓✔]/g,"").replace(/★/g,"*").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/·/g,"-").replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,"");}
+
+function doneFlags(){ return [ S.mc.m1===1&&S.mc.m2===2&&!!S.simDone, !!S.calcOk[3], !!(S.starDone&&S.starDone.high)&&S.order===true, ELS.every(e=>(S.elems[e.s]||{}).solved), CRIT.every((_,i)=>S.checks[i]) ]; }
+
+async function buildPDF(){
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:"mm",format:"letter"});
+  const PW=215.9,PH=279.4,M=16,CW=PW-2*M; let y=M;
+  const rgb=h=>{const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];};
+  const font=(sz,st,c)=>{doc.setFont("helvetica",st||"normal");doc.setFontSize(sz);doc.setTextColor(...rgb(c||RP.ink));};
+  const LH=sz=>sz*0.3528*1.42;
+  const need=h=>{if(y+h>PH-M-6){doc.addPage();y=M;}};
+  const para=(t,o)=>{o=o||{};const sz=o.size||10.5,ind=o.indent||0;font(sz,o.style,o.c);const l=LH(sz);doc.splitTextToSize(pdfT(t),CW-ind).forEach(line=>{need(l);doc.text(line,M+ind,y+l*0.72);y+=l;});y+=(o.after==null?2:o.after);};
+  const band=(title,eyebrow)=>{doc.setFillColor(...rgb("#1f1a2a"));doc.rect(0,0,PW,26,"F");const ramp=["#7a1a12","#c2412d","#f07a2c","#ffc04d","#fff1c9","#dfe9ff","#9cc0ff"];ramp.forEach((c,i)=>{doc.setFillColor(...rgb(c));doc.rect(i*PW/ramp.length,26,PW/ramp.length+.2,1.6,"F");});
+    font(8,"bold","#ffb46b");doc.text(pdfT(eyebrow||""),M,9);font(18,"bold","#ffffff");doc.text(pdfT(title),M,19);y=36;};
+  const section=(title,eyebrow)=>{doc.addPage();band(title,eyebrow);};
+  const h2=t=>{need(48);y+=2;font(12.5,"bold","#b4530a");doc.text(pdfT(t),M,y+5);y+=9;};
+  const tag=(x,yy,ok)=>{if(ok==null)return;const txt=ok?"Correct":"Not yet";font(8.5,"bold",ok?"#1d7a46":"#b3261e");doc.text(txt,x,yy);};
+  const answer=(label,text,ok)=>{font(10.5,"bold");const ll=doc.splitTextToSize(pdfT(label),CW-22);const l=LH(10.5);need(ll.length*l+12);ll.forEach((line,i)=>{font(10.5,"bold");doc.text(line,M,y+l*0.72);if(i===ll.length-1)tag(M+doc.getTextWidth(line)+3,y+l*0.72,ok);y+=l;});
+    const empty=!text||!String(text).trim(); font(10.5,empty?"italic":"normal",empty?RP.muted:RP.ink); const lines=doc.splitTextToSize(pdfT(empty?"(not answered yet)":text),CW-8); const h=lines.length*l+4;
+    if(h<PH-2*M-20){need(h);doc.setFillColor(...rgb(RP.soft));doc.rect(M,y,CW,h,"F");doc.setFillColor(...rgb(RP.acc));doc.rect(M,y,1.2,h,"F");font(10.5,empty?"italic":"normal",empty?RP.muted:RP.ink);lines.forEach((line,i)=>doc.text(line,M+4,y+2+l*0.72+i*l));y+=h+3;}
+    else para(text,{indent:4,after:3}); };
+  const figure=async(svg,cap,wmm)=>{const f=await rast(svg);wmm=wmm||CW;const h=wmm*f.r;need(h+10);doc.addImage(f.d,"PNG",M+(CW-wmm)/2,y,wmm,h,undefined,"FAST");y+=h+1.5;if(cap)para(cap,{size:8.5,c:RP.muted,after:5});else y+=4;};
+  const links=list=>{const l=LH(10);list.forEach(a=>{need(l);font(10,"normal","#1f5fbf");doc.textWithLink(pdfT(a[0]),M+2,y+l*0.72,{url:a[1]});y+=l;});y+=2;};
+  const vidLinks=(nums,marks)=>{h2("Videos for this section");links(nums.map(n=>{const v=VIDS[n];return [v.p+": "+v.t+"  (open video)",vurl(v.id)];}).concat((marks||[]).map(m=>["   jump to "+m[2],vurl(VIDS[m[0]].id,m[1])])));};
+  const name=(S.fr.name||"").trim(), today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}), dn=doneFlags();
+
+  // ---- cover
+  doc.setFillColor(...rgb("#1f1a2a"));doc.rect(0,0,PW,62,"F");["#7a1a12","#c2412d","#f07a2c","#ffc04d","#fff1c9","#dfe9ff","#9cc0ff"].forEach((c,i,a)=>{doc.setFillColor(...rgb(c));doc.rect(i*PW/a.length,62,PW/a.length+.2,2.2,"F");});
+  font(9,"bold","#ffb46b");doc.text("ASTRONOMY - NUCLEAR FUSION & ELEMENT FORMATION",M,18);font(30,"bold","#ffffff");doc.text("Star Forge Lab Report",M,36);font(11,"normal","#d9d2e4");doc.text("How stars make energy, build the elements, and made you",M,48);
+  y=76; font(11,"bold");doc.text("Student:",M,y);font(11,"normal");doc.text(pdfT(name||"(add your name in Station 5)"),M+20,y);y+=7;font(11,"bold");doc.text("Date:",M,y);font(11,"normal");doc.text(pdfT(today),M+20,y);y+=10;
+  h2("Progress");
+  ["Station 1: Ignite the Core","Activity 1: Fusion Energy Budget","Activity 2: Element Formation Flowchart","Activity 3: Your Cosmic Origin Story","Success criteria self-check"].forEach((t,i)=>{need(7);doc.setDrawColor(...rgb(RP.muted));doc.rect(M,y,4,4);if(dn[i]){doc.setDrawColor(...rgb("#1d7a46"));doc.setLineWidth(.7);doc.line(M+.8,y+2,M+1.8,y+3.2);doc.line(M+1.8,y+3.2,M+3.4,y+.7);doc.setLineWidth(.2);}font(10.5,"normal");doc.text(pdfT(t),M+7,y+3.4);font(9,"italic",dn[i]?"#1d7a46":RP.muted);doc.text(dn[i]?"complete":"in progress",M+110,y+3.4);y+=7;});
+  y+=3; h2("What's inside");
+  para("Your answers to every station, plus review diagrams: the fusion chain in the Sun's core, the mass defect, star cross-sections at each fusion stage, the life cycles of low- and high-mass stars, the element formation flowchart, the binding-energy curve, and a periodic table showing where each element was made. Links to each video are in every section.",{after:4});
+  h2("Lesson videos"); links(VIDS.map(v=>[v.p+": "+v.t,vurl(v.id)]));
+  para("Standards: HS-ESS1-1, HS-ESS1-3, HS-PS1-8",{size:9,c:RP.muted});
+
+  // ---- station 1
+  section("Ignite the Core","STATION 1 - FUSION IN THE SUN'S CORE");
+  await figure(figFusionChain(),"Cause and effect: how gravity turns on fusion in a star's core.");
+  para("In the simulator, you made "+(S.simHe||0)+" helium nuclei. Each one releases about 4.3 × 10⁻¹² J.",{after:4});
+  const MC1=[...document.querySelectorAll('[data-mc="m1"] button')].map(b=>b.textContent), MC2=[...document.querySelectorAll('[data-mc="m2"] button')].map(b=>b.textContent);
+  answer("1. At 3 million K, why do the protons keep bouncing apart?",S.mc.m1!=null?MC1[S.mc.m1]:"",S.mc.m1!=null?S.mc.m1===1:null);
+  answer("2. What ultimately creates the high temperature and pressure in a star's core?",S.mc.m2!=null?MC2[S.mc.m2]:"",S.mc.m2!=null?S.mc.m2===2:null);
+  answer("3. What two things did you change to get steady fusion, and why does each help?",S.fr.s1);
+  vidLinks([0],[[0,63,"1:03 Why nuclei repel"],[0,81,"1:21 Gravity and pressure"],[0,112,"1:52 Where the energy comes from"]]);
+
+  // ---- activity 1
+  section("Fusion Energy Budget","ACTIVITY 1 - E = mc²");
+  para("Reaction: 4 hydrogen atoms -> 1 helium atom + energy. Given: H = 1.007825 amu, He = 4.002602 amu, c = 3.00 × 10^8 m/s, 1 amu = 1.660539 × 10^-27 kg.",{after:4});
+  const lab=["Step 1: Mass of 4 hydrogen atoms (amu)","Step 2: Mass defect, delta m (amu)","Step 3: Mass defect in kilograms","Step 4: Energy released, E = mc² (joules)","Challenge: fusion reactions to equal one gallon of gasoline (1.32 × 10^8 J)"];
+  lab.forEach((t,i)=>answer(t,S.calcOk[i]?S.calc[i]:(S.calc[i]?S.calc[i]+"  (not checked correct yet)":""),S.calc[i]?!!S.calcOk[i]:null));
+  if(S.calcOk[1]) await figure(figMass(),"The mass defect: helium weighs a little less than the four hydrogen atoms that built it.");
+  if(S.calcOk[3]) await figure(figBars(),"Fusing 1 kg of hydrogen releases about 14 million times more energy than burning 1 kg of gasoline.");
+  if(!S.calcOk[3]) para("Finish all four steps in Station 2 to add the mass-defect and energy-comparison diagrams to this report.",{c:RP.muted,style:"italic"});
+  answer("Why does fusion release so much more energy than burning gasoline?",S.fr.s2);
+  para("Think deeper: a helium nucleus weighs less because its particles are tightly bound, and that binding has negative energy. The Sun gets lighter by about 4 billion kg every second as it shines.",{size:9.5,c:RP.muted,after:3});
+  vidLinks([3],[[3,0,"0:00 Less than the sum of its parts"],[3,212,"3:32 The Sun loses mass"],[3,317,"5:17 Negative potential energy"]]);
+
+  // ---- activity 2
+  section("Element Formation Flowchart","ACTIVITY 2 - CAUSE AND EFFECT IN STARS");
+  await figure(figLifeCycle(),"Life cycles of stars: a star's mass decides how it lives and how it dies.");
+  h2("Inside a high-mass star (about 25 Suns)");
+  await figure(figOnions(HIGH),"Each fuel runs out faster than the last. The core ends up layered like an onion, with iron at the center.");
+  h2("Inside a low-mass star (like the Sun)");
+  await figure(figOnions(LOW,{name:"Planetary nebula",pic:(cx,cy)=>GRAD+picPN(cx,cy).replace(/r="24"/,'r="34"').replace(/r="16"/,'r="24"'),note:"outer layers drift away; the core becomes a white dwarf"}),"Low-mass stars never get hot enough to fuse carbon.");
+  h2("The element formation flowchart");
+  await figure(figLadder(),"");
+  h2("Why iron is the end of the line");
+  await figure(figBinding(),"Nuclei release energy by moving toward iron-56, the most tightly bound nucleus. Past iron, fusion costs energy.");
+  h2("Where the elements came from");
+  await figure(figPeriodic(),"Simplified main sources. Many heavy elements, like gold, also come from colliding neutron stars.");
+  h2("Your answers");
+  para("Star simulations finished: high-mass star "+((S.starDone&&S.starDone.high)?"yes":"not yet")+"; low-mass star "+((S.starDone&&S.starDone.low)?"yes":"not yet")+".",{after:3});
+  answer("Order of fusion stages in a high-mass star",S.order===true?"Hydrogen -> Helium -> Carbon -> Neon -> Oxygen -> Silicon":"",S.order===true?true:(S.order===false?false:null));
+  answer("Why does fusion stop at iron? What happens to the star when it does?",S.fr.s3a);
+  answer("Why are carbon and oxygen common while gold and platinum are rare?",S.fr.s3b);
+  vidLinks([1,2],[[1,157,"Part 2 - 2:37 Elements up to iron"],[1,246,"Part 2 - 4:06 Supernovae and neutron stars"],[2,23,"Part 3 - 0:23 Death of low-mass stars"],[2,132,"Part 3 - 2:12 Medium-mass stars and the onion"],[2,271,"Part 3 - 4:31 High-mass stars and black holes"]]);
+
+  // ---- activity 3
+  section("Your Cosmic Origin Story","ACTIVITY 3 - THE STARS INSIDE YOU");
+  await figure(figBody(),"Your body by mass. By number of atoms, about 62% of your atoms are hydrogen from the Big Bang.");
+  ELS.forEach(e=>{const st=S.elems[e.s]||{},a=st.a||[]; h2(e.n+" ("+e.s+"), "+e.p+"% of body mass");
+    const f=(i,list)=>a[i]!=null?list[a[i]]:"";
+    const okf=i=>st.checked&&a[i]!=null?a[i]===e.key[i]:null;
+    answer("Stellar source",f(0,SRCO),okf(0)); answer("How was it made?",f(1,MADEO),okf(1)); answer("How did it get into space?",f(2,SPACEO),okf(2));
+    if(st.solved) para("Origin story: "+e.story,{size:10,c:"#3b3546",after:3}); });
+  h2("My Cosmic Origins");
+  await figure(figPoster(),"");
+  vidLinks([1,2],[[1,25,"Part 2 - 0:25 Big Bang elements"],[2,102,"Part 3 - 1:42 Planetary nebulae"],[2,240,"Part 3 - 4:00 Supernovae make heavy elements"]]);
+
+  // ---- criteria
+  section("Success Criteria","SELF-CHECK");
+  CRIT.forEach((c,i)=>{const lines=doc.splitTextToSize(pdfT(c),CW-10),l=LH(10.5);need(lines.length*l+3);doc.setDrawColor(...rgb(RP.muted));doc.rect(M,y+.6,4,4);if(S.checks[i]){doc.setDrawColor(...rgb("#1d7a46"));doc.setLineWidth(.7);doc.line(M+.8,y+2.6,M+1.8,y+3.8);doc.line(M+1.8,y+3.8,M+3.4,y+1.3);doc.setLineWidth(.2);}font(10.5);lines.forEach((ln,k)=>doc.text(ln,M+7,y+3.8+k*l));y+=lines.length*l+3;});
+  y+=3; para("Transfer goal: the same energy-and-matter reasoning and cause-and-effect chains explain chemical reactions, food webs, and even economies.",{size:10,c:"#3b3546"});
+
+  const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){doc.setPage(i);font(8,"normal",RP.muted);doc.text(pdfT("Star Forge Lab Report"+(name?" - "+name:"")),M,PH-8);doc.text("Page "+i+" of "+n,PW-M,PH-8,{align:"right"});}
+  return doc.output("blob");
+}
+const dlP=(window.claude&&typeof window.claude.use==="function")?window.claude.use("downloads").catch(()=>null):Promise.resolve(null);
+$("#pdfBtn").addEventListener("click",async()=>{ const b=$("#pdfBtn"),fb=$("#pdfFb"); fb.className="fb";
+  if(!window.jspdf){fb.className="fb no";fb.textContent="The PDF tool didn't load. Check your internet connection and reload the page.";return;}
+  b.disabled=true; b.textContent="Building your report…"; fb.textContent="";
+  try{ const blob=await buildPDF(); const dl=await dlP;
+    if(!dl){fb.className="fb no";fb.textContent="Downloads aren't available in this view. Open this page in a web browser at claude.ai and try again.";return;}
+    const nm=(S.fr.name||"").trim().replace(/[^\w\- ]+/g,"").slice(0,40);
+    await dl.save({filename:"Star Forge Lab Report"+(nm?" - "+nm:"")+".pdf",data:blob});
+    fb.className="fb ok"; fb.textContent="Saved. Upload this PDF to the Canvas assignment, and keep a copy for review.";
+  }catch(e){ const c=e&&e.code; fb.className="fb no";
+    fb.textContent=c==="declined"?"Download canceled. Click the button again when you're ready.":c==="rate_limited"?"A download prompt is already open. Finish that one first.":c==="host_unavailable"?"This app can't save files. Open the page in a web browser or on a computer.":"Something went wrong building the report. Reload the page and try again.";
+    if(!c) console.error(e);
+  }finally{ b.disabled=false; b.textContent="Download my report (PDF)"; } });
+
+/* ---------- progress marks ---------- */
+function updateDone(){ let d; try{ d=doneFlags(); }catch(e){ return; }
+  d.forEach((v,i)=>{const el=$(`[data-done="${i}"]`); if(el) el.textContent=v?"✓ done":"";}); }
+show(Math.min(4,Math.max(0,+S.tab||0)));
+})();
+</script>
+
+</body></html>
